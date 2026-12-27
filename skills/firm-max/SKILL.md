@@ -21,7 +21,15 @@ If you have not yet told the user that `max` works best with one complete prompt
 
 Turn the brief into a numbered list of requirements, including the unstated ones a demanding user would expect. At the same time, start one person who knows the field, usually the UX Adviser or the Researcher, for the **gap check**. Their brief: "Before anything is built, list what could seriously harm someone who relies on this result and is not covered by the brief: dangerous situations, wrong advice, lost money or data, people it would fail. Most serious first, at most 10, each with one example input and what must happen. At most 6 tool calls."
 
-Add every real gap to the numbered list, as a requirement with a test. Tell the user in one line each what you added. If a gap contradicts the brief or changes what the product is, ask the user. Write no code before the gap check is in. If it fails or does not arrive, do it yourself. Skip it only when a mistake in the result could not hurt anyone or cost them anything, and say so.
+Add every real gap to the numbered list, as a requirement with a test. Tell the user in one line each what you added. If a gap contradicts the brief or changes what the product is, ask the user. For software, also decide how advanced it must be, and put your choices in the list with a test for each:
+
+- **Accounts and privacy:** more than one person uses it, or it holds personal data.
+- **Growth and reliability:** it will run as a shared service. State the number of users and the amount of data you build for.
+- **Smart features:** trends, insights, reminders or AI that help someone decide or act. Propose at most three.
+
+Take only what gives these users a real benefit, and tell the user in one line each what you chose and what you left out. Ask before adding one that changes what the product is, costs money or sends personal data to another service.
+
+Write no code before the gap check is in. If it fails or does not arrive, do it yourself. Skip it only when a mistake in the result could not hurt anyone or cost them anything, and say so.
 
 ## 2. Start everyone at once
 

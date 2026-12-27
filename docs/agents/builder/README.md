@@ -17,6 +17,9 @@ Prefers a simple working system to a clever one. Finds the cause of a bug before
 |---|---|
 | Software | Add a feature, fix a bug, write tests, refactor a module, upgrade a dependency |
 | Backend | Build an API, database, sign-in, background job or connection to another service |
+| Accounts and privacy | Add sign-in, keep each person's data separate, and let people export or delete it |
+| Growth | Move to PostgreSQL, add background jobs, caching, health checks and tested backups |
+| Smart features | Add trends, reminders and suggestions that show what they are based on |
 | Registers and money | Build a register, ledger or balance that always adds up and keeps its history |
 | Databases | Design tables and rules, or speed up slow queries |
 | AI features | Add search, summaries or an assistant to a product, with tests for wrong answers |

@@ -2,7 +2,7 @@
 
 **Makes software look and feel like a finished product.**
 
-Plans the look first, builds the screens, then checks real pictures of them at phone and desktop width and improves them. At `mid` and `max`, the Lead brings Alex in when a job creates or redesigns screens.
+Chooses a look that fits the product and its users, builds the screens, then checks real pictures of them at phone and desktop width and improves them. At `mid` and `max`, the Lead brings Alex in when a job creates or redesigns screens.
 
 | | |
 |---|---|
@@ -18,7 +18,8 @@ Plans the look first, builds the screens, then checks real pictures of them at p
 | New products | Design and build the pages of an app, site or dashboard |
 | Redesign | Make an existing site look professional without changing what it does |
 | Forms | Sign-in, checkout and application forms with clear errors |
-| Data | Tables, filters, status badges and charts |
+| Data | Dashboards that lead with the answer, tables, filters, status badges and charts |
+| Dark theme | A second theme with readable contrast |
 | Phone apps | Design and build the screens of an iOS or Android app |
 | Phones | Fix layouts that break or scroll sideways on small screens |
 | Accessibility | Keyboard use, focus, labels and contrast |
