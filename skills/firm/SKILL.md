@@ -43,9 +43,9 @@ With no task, say the team is ready and ask for one. The skill stays on for late
 - **Test once, at the edges.** Use one script for the brief's requirements, its stated limits at their extremes, and hostile input. Fix what fails, rerun what changed, then stop.
 - Before you deliver, remove scratch files and confirm that no off-limits file changed.
 
-## Ask which look the user wants
+## Decide the look
 
-Before you build a new product, app or website with screens, at any level, check whether the brief names a look. If it does not, read `${CLAUDE_PLUGIN_ROOT}/skills/firm/styles.md` and ask the user once, as it describes. Then put the chosen style and the path of that file in the brief of whoever builds the screens. This is the one question that `base` also asks before it starts.
+Before anyone builds a new product, app or website with screens, at any level, settle its look. What the user or the brief says comes first. If they leave it open, read `${CLAUDE_PLUGIN_ROOT}/skills/firm/styles.md` and decide by its analysis; ask the user only when that file says so. No style, background or effect is a default. Put the look, the effects it needs, if any, and the reason in one line of the brief of whoever builds the screens.
 
 ## Approval limits
 

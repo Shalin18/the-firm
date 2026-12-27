@@ -30,7 +30,7 @@ These are examples, not limits.
 
 ## Styles
 
-If your request does not name a look, you are asked once which style you prefer. They can be mixed.
+Your request or PRD decides the look. If it leaves the look open, the Lead (Jessica) studies who uses the product and what for, and chooses. You are asked only when it is a close call or matters a lot, as for a public website. These five styles are options, not defaults, and many products use none of them. Effects are added only where they do a job.
 
 | Style | Feels | Suits |
 |---|---|---|
