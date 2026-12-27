@@ -1,0 +1,138 @@
+[
+ [
+  "client_id reused",
+  "== (k, side, kind, n, lim) else no(",
+  "== (k, side, kind, n, lim) or True else no(",
+  [
+   "test_T07_repeats"
+  ]
+ ],
+ [
+  "old price accepted",
+  "s.now() - p[\"time\"] <= 900",
+  "s.now() - p[\"time\"] <= 9000",
+  [
+   "test_T08_filling"
+  ]
+ ],
+ [
+  "filled at the limit",
+  "s.fill(s.q1(\"SELECT * FROM classes WHERE id=?\", o[\"class\"]), o, p)",
+  "s.fill(s.q1(\"SELECT * FROM classes WHERE id=?\", o[\"class\"]), o, o[\"limit_price\"])",
+  [
+   "test_T08_filling"
+  ]
+ ],
+ [
+  "reserved cash spent",
+  "cash = m[\"cash\"] - s.reserved(c, u)",
+  "cash = m[\"cash\"]",
+  [
+   "test_T09_cover"
+  ]
+ ],
+ [
+  "fee not covered",
+  "if n * at + cash < c[\"fee\"]",
+  "if False",
+  [
+   "test_T09_cover"
+  ]
+ ],
+ [
+  "limit reached is refused",
+  "* 100 > c[\"pct\"]",
+  "* 100 >= c[\"pct\"]",
+  [
+   "test_T10_position_limit"
+  ]
+ ],
+ [
+  "open buys not counted",
+  "sum(o[\"quantity\"] * o[\"limit_price\"] for o in opened if o[\"side\"] == \"buy\")",
+  "0",
+  [
+   "test_T10_position_limit"
+  ]
+ ],
+ [
+  "split leaves orders",
+  "s.stop(\"symbol=?\", \"split\", k); ",
+  "",
+  [
+   "test_T05_split"
+  ]
+ ],
+ [
+  "average cost drifts",
+  "cost * (q - n) / q, q - n",
+  "max(F(0), cost - cash), q - n",
+  [
+   "test_T12_portfolio"
+  ]
+ ],
+ [
+  "frozen can trade",
+  "if m[\"frozen\"]:",
+  "if False:",
+  [
+   "test_T13_freeze"
+  ]
+ ],
+ [
+  "later prices change results",
+  "return json.loads(c[\"final\"]) if c[\"final\"] else",
+  "return",
+  [
+   "test_T14_the_end_is_final"
+  ]
+ ],
+ [
+  "later split changes results",
+  " AND class IN (SELECT id FROM classes WHERE final IS NULL)",
+  "",
+  [
+   "test_T14_the_end_is_final"
+  ]
+ ],
+ [
+  "ranks do not skip",
+  "1 + sum(y[3] > 0 and y[0] > x[0] for y in rows)",
+  "1 + len({y[0] for y in rows if y[3] > 0 and y[0] > x[0]})",
+  [
+   "test_T15_ranking"
+  ]
+ ],
+ [
+  "emails shown to students",
+  "s.table_of(s.cls(r, id), r.user[\"role\"] == T)",
+  "s.table_of(s.cls(r, id), True)",
+  [
+   "test_T15_ranking"
+  ]
+ ],
+ [
+  "formula in results",
+  "\"'\" + v if v[:1] in (\"=\", \"+\", \"-\", \"@\") else v",
+  "v",
+  [
+   "test_T16_results"
+  ]
+ ],
+ [
+  "typing cleared by updates",
+  "location.href=f.dataset.next?",
+  "location.href=f.dataset.nxt?",
+  [
+   "test_T17_a_lesson_on_screen"
+  ]
+ ],
+ [
+  "fee of an open sell not reserved",
+  "max(0, c[\"fee\"] - o[\"quantity\"] * o[\"limit_price\"])",
+  "0",
+  [
+   "test_T09_an_open_sell_keeps_its_fee"
+  ]
+ ]
+]

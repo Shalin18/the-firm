@@ -1,0 +1,7 @@
+{"teams": {"red": {"submit_per_minute": 60}, "blue": {"submit_per_minute": 60}},
+ "webhook_hosts": ["127.0.0.1"],
+ "users": [
+  {"email": "tess@example.test", "password": "pass-tess-2026", "name": "Tess Ito", "role": "admin", "team": "red"},
+  {"email": "vic@example.test", "password": "pass-vic-2026", "name": "Vic Ruiz", "role": "viewer", "team": "red"},
+  {"email": "bob@example.test", "password": "pass-bob-2026", "name": "Bob Kaya", "role": "admin", "team": "blue"},
+  {"email": "otto@example.test", "password": "pass-otto-2026", "name": "Otto Berg", "role": "auditor"}]}

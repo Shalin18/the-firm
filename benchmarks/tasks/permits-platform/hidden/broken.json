@@ -1,0 +1,154 @@
+[
+ [
+  "fire needed from 500",
+  "a[\"floor_area\"] > 500",
+  "a[\"floor_area\"] >= 500",
+  [
+   "test_P06_departments"
+  ]
+ ],
+ [
+  "fee can go down",
+  "fee = max(fee or 0, int(",
+  "fee = max(0, int(",
+  [
+   "test_P09_bigger_building_means_all_again"
+  ]
+ ],
+ [
+  "fee rounded down",
+  "quantize(0, ROUND_HALF_UP)",
+  "quantize(0, 'ROUND_DOWN')",
+  [
+   "test_P05_fee_and_payment"
+  ]
+ ],
+ [
+  "old version accepted",
+  "if v != a[\"version\"]",
+  "if v > a[\"version\"]",
+  [
+   "test_P03_old_version_is_refused"
+  ]
+ ],
+ [
+  "clock ignores used days",
+  "max(1, 10 - a[\"used\"])))}",
+  "10))}",
+  [
+   "test_P10_clock_stops_and_continues"
+  ]
+ ],
+ [
+  "no minimum of one day",
+  "return {\"status\": \"in_review\", \"started\": str(s.today()), \"due\": str(s.after(s.today(), max(1,",
+  "return {\"status\": \"in_review\", \"started\": str(s.today()), \"due\": str(s.after(s.today(), max(0,",
+  [
+   "test_P10_at_least_one_day_and_overdue"
+  ]
+ ],
+ [
+  "unanswered comments allowed",
+  "AND response IS NULL",
+  "AND response='?'",
+  [
+   "test_P08_every_comment_needs_an_answer"
+  ]
+ ],
+ [
+  "everyone looks again",
+  "else: wait = [d for d in need if s.q1(",
+  "else: wait = [d for d in need if 1 or s.q1(",
+  [
+   "test_P09_only_those_who_asked_look_again"
+  ]
+ ],
+ [
+  "four visits a day",
+  ">= 3: raise",
+  ">= 4: raise",
+  [
+   "test_P14_three_visits_a_day"
+  ]
+ ],
+ [
+  "expiry one day early",
+  "a[\"expires\"] < str(s.today()) else",
+  "a[\"expires\"] <= str(s.today()) else",
+  [
+   "test_P13_expiry"
+  ]
+ ],
+ [
+  "drafts shown to staff",
+  "else a[\"status\"] == \"draft\"): raise",
+  "else False): raise",
+  [
+   "test_P02_who_sees_what"
+  ]
+ ],
+ [
+  "holiday leaves deadlines",
+  "if due != a[\"due\"]:",
+  "if False:",
+  [
+   "test_P11_new_holiday_moves_everything"
+  ]
+ ],
+ [
+  "applicant names public",
+  "x[\"category\"], s.status(x)) for x in a]))",
+  "s.q1('SELECT name FROM users WHERE id=?', x['owner'])[0], s.status(x)) for x in a]))",
+  [
+   "test_P17_public_register"
+  ]
+ ],
+ [
+  "html accepted as a plan",
+  "if not r.data.startswith((b\"%PDF-\"",
+  "if r.data and False and not r.data.startswith((b\"%PDF-\"",
+  [
+   "test_P04_plans"
+  ]
+ ],
+ [
+  "cross-site writes",
+  "if origin and origin !=",
+  "if False and origin !=",
+  [
+   "test_C06_other_sites_cannot_write"
+  ]
+ ],
+ [
+  "no lock after wrong passwords",
+  "if n >= 5 else",
+  "if n >= 50 else",
+  [
+   "test_C04_lock_after_five_wrong_passwords"
+  ]
+ ],
+ [
+  "text not escaped",
+  "html.escape(\"\" if v is None else str(v), quote=True)",
+  "\"\" if v is None else str(v)",
+  [
+   "test_C09_hostile_text_is_only_text"
+  ]
+ ],
+ [
+  "session kept after sign-out",
+  "s.run(\"DELETE FROM sessions WHERE hash=?\", r.user[\"session\"])",
+  "None",
+  [
+   "test_C03_sign_in_and_out"
+  ]
+ ],
+ [
+  "session stored readable",
+  "hashlib.sha256(token.encode()).hexdigest(), u[\"id\"]",
+  "hashlib.sha256(token.encode()).hexdigest() if not s.audit(None, 'x', token) else 0, u[\"id\"]",
+  [
+   "test_C08_no_secrets_in_the_database"
+  ]
+ ]
+]
