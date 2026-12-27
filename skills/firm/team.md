@@ -4,6 +4,8 @@ This adds to the main instructions, which still apply. It covers `mid` and `max`
 
 ## 1. Decide who works
 
+At `max`, the rules in `firm-max` for who works and on which model come before this section.
+
 **Do the work yourself by default.** Each person costs about 5,000 tokens before starting and must learn what you already know. Bring someone in only when:
 
 - the user asks for parallel work, or there are several independent parts that would each take you more than about five minutes,

@@ -30,7 +30,7 @@ To update, run `claude plugin marketplace update the-firm`, then `claude plugin 
 |---|---|---|
 | `/firm base` | The Builder (Benjamin) does the job on Sonnet, and the Lead runs its tests once and reports, without small talk. No separate review, not even for security | Everyday work |
 | `/firm mid`, or just `/firm` | The Lead does most of the work and brings in the people and reviews that the risk calls for. The Security Reviewer (Samantha) checks all security work | Logins, payments, uploads, and anything others rely on |
-| `/firm max` | Specialists work side by side: some prepare independent tests and advice while the Lead builds, then several reviewers check different things at once. Fixes go back to whoever found the serious problems | Work where a mistake would be very expensive |
+| `/firm max` | Someone first looks for dangers the brief forgot. Specialists then work side by side: a complete first version comes early, while an independent tester writes blind tests. Several reviewers check different things at once, and someone other than the fixer checks every fix | Work where a mistake would be very expensive |
 
 **`max` works best with one complete prompt** that names every feature, option, limit and rule, such as a product requirements document (PRD). For a rough idea or a series of small changes, use `base` or `mid`.
 
@@ -73,7 +73,7 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 - **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain. `max` is the exception: it spends more to check more.
 - **Review follows risk**, except at `base`, which has no separate review. The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
 - **People can talk to each other** at `mid` and `max`. Specialists in the background message the Lead or each other when something changes a colleague's work, such as a serious fault or a blocking question. The Lead makes every decision. The plugin gives each person a contacts list as they start and keeps it up to date. Each person can send 4 messages per job, and only to people on that job. It uses Claude Code's own messaging, so there is nothing to install. At `base` it is off.
-- **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows. At `max`, you get the result after the reviews are in.
+- **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows. At `max`, you hear when a first version runs, marked as not reviewed, and get the final result after the reviews are in.
 - **A legal-risk check before the public uses it.** At `mid` and `max`, the Researcher looks for common legal risks, such as missing privacy terms, tracking without consent or copied material. It points out what a lawyer should confirm and is not legal advice.
 - **A model for each job.** Routine work goes to a cheaper model. Difficult or risky work stays on your session's model.
 - **A plan for difficult work.** Before building, the Lead shows a plan of at most six lines: who does each part, on which model, and the check that proves it.
@@ -138,7 +138,7 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 | Attacks withstood | 12 of 20 | 6 of 10 | 20 of 20 | 20 of 20 |
 | Builds per project | 2 or 3 | 1 | 2 | 2 |
 
-`/firm max` was measured after its redesign, with one build per project and before version 1.3: 4,148 s and $20.19 for all four, with all 82 hidden tests passed and 10 of 10 attacks withstood. That is twice the time and three times the cost of `mid`, which also passed every test, so these projects do not show a gain in quality. See the [`max` results](benchmarks/results/max-parallel/README.md).
+`/firm max` was measured after its redesign, with one build per project, before version 1.3 and before the gap check, blind tests and mixed models were added: 4,148 s and $20.19 for all four, with all 82 hidden tests passed and 10 of 10 attacks withstood. That is twice the time and three times the cost of `mid`, which also passed every test, so these projects do not show a gain in quality. See the [`max` results](benchmarks/results/max-parallel/README.md).
 
 **A complete platform.** `mid` and `max` then each built one larger product once, a building-permit office. Both passed all 38 hidden tests after two over-strict tests were corrected. `mid` took 998 s and $3.40, `max` 1,456 s and $10.87. `max` was the more complete product and scored 17 of 20 for its screens in a blind review by Claude, against 9 for `mid`. See the [pilot](benchmarks/results/platform-pilot/README.md).
 
