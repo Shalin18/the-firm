@@ -45,7 +45,13 @@ With no task, say the team is ready and ask for one. The skill stays on for late
 
 ## Decide the look
 
-Before anyone builds a new product, app or website with screens, at any level, settle its look. What the user or the brief says comes first. If they leave it open, read `${CLAUDE_PLUGIN_ROOT}/skills/firm/styles.md` and decide by its analysis; ask the user only when that file says so. No style, background or effect is a default. Put the look, the effects it needs, if any, and the reason in one line of the brief of whoever builds the screens.
+This is for a new product, app or website with screens. What the user or the brief says about its look always comes first, at every level. No style, background or effect is a default.
+
+- **`base`:** a clean, professional look. Do not offer special designs, and do not read `styles.md`.
+- **`mid`:** the same clean look, unless the user wants a special design. Read `${CLAUDE_PLUGIN_ROOT}/skills/firm/styles.md` and, as it describes, ask once before building the screens. Say that it uses extra tokens and takes extra time.
+- **`max`:** read the same file and always offer the special designs, as it describes.
+
+Put the look, the effects it needs, if any, and the reason in one line of the brief of whoever builds the screens.
 
 ## Approval limits
 

@@ -12,7 +12,22 @@ The five styles below are options, not a standard. Many products need none of th
    - **What are the limits?** Old phones, slow connections, accessibility, stress or emergencies, and what the required technology can do.
 
    The result is one line: the look, the effects it needs, if any, and why. The Lead may choose a style, parts of one, or a look of its own.
-3. **Ask only when it is still open.** If two looks fit equally well, or the look matters a lot, as on a public website or for a brand, ask the user once. Put the Lead's choice first with its reason, then one or two real alternatives and "You decide", with the full path of `assets/styles.html`. Otherwise state the choice in the plan, so that the user can change it, and go on. If nobody can answer, the Lead's choice stands.
+
+## When to offer these designs
+
+"These designs" means the five styles and the effects. Without them, a product still gets a clean, professional look of its own: good type, spacing, colors, clear states and phone layouts.
+
+| Level | What to do |
+|---|---|
+| `max` | **Always offer them,** once, before any screen is built. Put the Lead's choice first with its reason, then one or two real alternatives, "A clean look without these designs" and "You decide" |
+| `mid` | **Do not use them unless the user says yes.** Ask once: "Do you want one of the special designs for the screens? It uses extra tokens and takes extra time." Name the one that fits best, and offer "No, keep it clean" first. For working software, say that you recommend the clean look |
+| `base` | Do not offer them, and use one only if the user asks for it |
+
+- Give the full path of `assets/styles.html` with the question, so that the user can look first. Ask it together with any other question, and do the work without screens meanwhile.
+- **Do not ask what is already answered.** If the user or the brief names a look, asks for one of these designs, or says "simple" or "no animation", follow that. At `mid`, if they ask for one of these designs, say in one line that it takes extra tokens and time, and go on.
+- Never promise how many tokens or minutes it takes. You may say that in the one case measured, a separate redesign of finished screens took about 15 minutes.
+- If nobody can answer: at `max` the Lead's choice stands, at `mid` keep it clean.
+- An offer is not a reason to use an effect. At `max` too, the Lead's choice may be the clean look.
 
 ## Use an effect only when it does a job
 

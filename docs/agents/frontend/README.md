@@ -30,7 +30,13 @@ These are examples, not limits.
 
 ## Styles
 
-Your request or PRD decides the look. If it leaves the look open, the Lead (Jessica) studies who uses the product and what for, and chooses. You are asked only when it is a close call or matters a lot, as for a public website. These five styles are options, not defaults, and many products use none of them. Effects are added only where they do a job.
+Your request or PRD decides the look. Without one, every product gets a clean, professional look. The five special designs below are extra:
+
+- **`/firm max`** always offers them before it builds the screens, with a recommendation.
+- **`/firm mid`** asks whether you want one, because it uses extra tokens and takes extra time.
+- **`/firm base`** does not use them, unless you ask for one.
+
+Effects are added only where they do a job.
 
 | Style | Feels | Suits |
 |---|---|---|
