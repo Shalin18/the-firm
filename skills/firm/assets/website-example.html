@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website example: room background and scrolling effects</title>
+<link rel="stylesheet" href="scroll.css">
+<style>
+  :root { --room-base: #14493d; --room-line: #eafff6; --ink: #14201c; --muted: #56655f; --rule: #cfd8d4; --brand: #14493d; --paper: #f7f8f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.6 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  a { color: inherit; } :focus-visible { outline: 3px solid #d99a00; outline-offset: 3px; }
+  h1, h2 { margin: 0; font: 400 clamp(34px, 4.6vw, 60px)/1.08 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.02em; text-wrap: balance; }
+  h2 em { color: #2f7a67; font-style: normal; } h3 { margin: 0 0 6px; font-size: 19px; font-weight: 600; } p { margin: 0; }
+  .mono { color: var(--muted); font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; } section { padding: clamp(72px, 13vh, 136px) 0; }
+  .top { position: fixed; z-index: 5; inset: 0 0 auto; color: #fff; transition: background .3s, color .3s; }
+  .top.is-solid { color: var(--ink); background: var(--paper); box-shadow: 0 1px var(--rule); }
+  .top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; } .top b { margin-right: auto; } .top a { text-decoration: none; }
+  .go { display: inline-block; padding: 11px 18px; border-radius: 2px; background: #fff; color: var(--ink); text-decoration: none; }
+  .is-solid .go { background: var(--ink); color: #fff; }
+  .hero { position: relative; display: grid; align-content: center; min-height: 100vh; overflow: hidden; background: var(--room-base); color: #fff; text-align: center; }
+  .hero > :not(canvas) { position: relative; } .hero p { margin: 20px auto 30px; max-width: 34em; font-size: 19px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-top: 56px; }
+  .rules > * { padding-top: 18px; border-top: 1px solid var(--ink); } .rules strong { display: block; font: 400 40px/1.2 "Iowan Old Style", Palatino, Georgia, serif; }
+  svg { display: block; width: 100%; height: auto; } .chart { margin-top: 48px; }
+  .steps { display: grid; grid-template-columns: 1fr 1.25fr; gap: 72px; align-items: start; } .steps > div:first-child { padding-bottom: 12vh; }
+  [data-step] { min-height: 58vh; display: grid; align-content: center; border-left: 2px solid var(--rule); padding-left: 24px; transition: border-color .3s; }
+  [data-step].is-active { border-color: var(--brand); }
+  [data-scenes] { --scenes-top: calc(50vh - 165px); }
+  .scene { padding: 28px; background: #fff; border: 1px solid var(--rule); min-height: 330px; }
+  .scene ul { margin: 14px 0 0; padding: 0; list-style: none; } .scene li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .plan { height: min(62vh, 520px); background: #0f2a24; } .plan svg { height: 100%; }
+  details { border-bottom: 1px solid var(--rule); } summary { display: flex; justify-content: space-between; padding: 18px 0; cursor: pointer; list-style: none; font-size: 19px; }
+  summary::-webkit-details-marker { display: none; } summary::after { content: "+"; } details[open] summary::after { content: "\2212"; } details p { padding: 0 0 22px; max-width: 40em; }
+  footer { padding: 88px 0; background: var(--brand); color: #fff; }
+  @media (max-width: 800px) {
+    .top a:not(.go) { display: none; } .steps { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .steps [data-scenes] { --scenes-top: 64px; z-index: 1; order: -1; background: var(--paper); padding: 12px 0; }
+    .motion [data-step] { min-height: 62vh; } .scene { min-height: 250px; padding: 18px; }
+  }
+</style>
+<header class="top" data-header><div class="wrap"><b>Permit Desk</b><a href="#how">How it works</a><a href="#questions">Questions</a><a class="go" href="#start">Start an application</a></div></header>
+<main>
+  <div class="hero"><canvas data-room aria-hidden="true"></canvas><div class="wrap">
+    <h1 data-reveal="lines">Every permit, from drawing to final visit</h1>
+    <p data-reveal="lines">See what is waiting, who has it and when it is due.</p>
+    <a class="go" href="#how">See how it works</a></div></div>
+  <section><div class="wrap">
+    <h2 data-reveal="lines">Most delays start with a missing drawing. <em>We ask for it on the first day.</em></h2>
+    <svg class="chart" viewBox="0 0 1000 260" role="img" aria-label="Example chart: working days per permit fall from 48 in January to 19 in December">
+      <g stroke="#cfd8d4"><path d="M0 40H1000M0 110H1000M0 180H1000M0 250H1000"/></g>
+      <g data-reveal="draw" fill="none" stroke="#14493d" stroke-width="3"><path d="M0 46L90 60 180 52 270 84 360 98 450 92 540 132 630 150 720 146 810 178 900 184 1000 196"/></g></svg>
+    <p class="mono">Working days per permit, January to December. Example data.</p>
+    <div class="rules" data-stagger>
+      <div data-reveal><strong data-count>19 days</strong>from application to decision</div>
+      <div data-reveal><strong data-count>1,240</strong>permits on the public register</div>
+      <div data-reveal><strong data-count>96.5%</strong>decided before the deadline</div></div>
+    <p class="mono" style="margin-top:20px">Example data.</p></div></section>
+  <section id="how"><div class="wrap steps" data-steps>
+    <div><div data-step><h3>Send the drawings</h3><p>The form lists what your kind of building needs, so nothing comes back for a missing page.</p></div>
+      <div data-step><h3>Follow the review</h3><p>Each comment names the drawing and the officer. Answer it in the same place.</p></div>
+      <div data-step><h3>Book the visits</h3><p>Pick a day for each inspection. The result appears as soon as the inspector signs it.</p></div></div>
+    <div data-scenes>
+      <div class="scene"><h3>Drawings</h3><ul><li>Site plan<span class="mono">received</span></li><li>Floor plan<span class="mono">received</span></li><li>Section<span class="mono">still needed</span></li></ul></div>
+      <div class="scene"><h3>Comments</h3><ul><li>Show the drain on the site plan<span class="mono">open</span></li><li>Stair width is missing<span class="mono">answered</span></li></ul></div>
+      <div class="scene"><h3>Visits</h3><ul><li>Foundation<span class="mono">passed</span></li><li>Frame<span class="mono">12 March</span></li><li>Final<span class="mono">not booked</span></li></ul></div></div></div></section>
+  <div class="plan" data-drift><svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#9fd6c4" stroke-opacity=".55">
+    <path d="M160 90H620V250H820V430H160ZM620 250H400V90M400 250V430M160 260H290M340 260H400M560 430V330H820"/><path d="M400 200a50 50 0 0 1-50 50M290 260a50 50 0 0 1 50-50" stroke-opacity=".9"/><path d="M160 60H620M160 50V70M620 50V70M850 250V430M840 250H860M840 430H860" stroke-dasharray="4 4"/><circle cx="960" cy="180" r="62"/><circle cx="960" cy="180" r="6"/><circle cx="1050" cy="330" r="44"/></g></svg></div>
+  <section id="questions"><div class="wrap"><h2 data-reveal="lines" style="margin-bottom:36px">Common questions</h2>
+    <details><summary>Can I save a draft and come back?</summary><p>Yes. A draft stays private until you submit it.</p></details>
+    <details><summary>Who can see my application?</summary><p>You and the officers who work on it. Only the permit itself is public.</p></details>
+    <details><summary>What happens if I miss a comment?</summary><p>The application waits, and the page shows how long you have left.</p></details></div></section>
+</main>
+<footer id="start"><div class="wrap"><h2 data-reveal="lines" style="margin-bottom:28px">Start with one drawing</h2><a class="go" href="#start">Start an application</a></div></footer>
+<script src="room.js" defer></script><script src="scroll.js" defer></script>
+</html>

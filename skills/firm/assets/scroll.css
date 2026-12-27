@@ -1,0 +1,20 @@
+/* Styles for scroll.js. Everything is visible when the script does not run, in print and with reduced motion. */
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --reveal: .8s; }
+.motion [data-reveal]:not(.is-in) { opacity: 0; }
+.motion [data-reveal=""] { transition: opacity var(--reveal) var(--ease) var(--wait, 0s), transform var(--reveal) var(--ease) var(--wait, 0s); }
+.motion [data-reveal=""]:not(.is-in) { transform: translateY(22px); }
+.motion [data-reveal="draw"] { transition: clip-path 1.6s cubic-bezier(.5, 0, .2, 1) var(--wait, 0s); clip-path: inset(-10% 0 -10% 0); }
+.motion [data-reveal="draw"]:not(.is-in) { clip-path: inset(-10% 100% -10% 0); }
+.reveal-word { display: inline-block; max-width: 100%; overflow-wrap: anywhere; animation: reveal-word var(--reveal) var(--ease) var(--wait, 0s) backwards; }
+@keyframes reveal-word { from { opacity: 0; transform: translateY(.55em); } }
+[data-count] { font-variant-numeric: tabular-nums; }
+
+[data-drift] { overflow: hidden; }
+.motion [data-drift] > * { transform: translateY(var(--drift, 0%)) scale(1.12); }
+
+/* Steps: the text scrolls, the panel stays and shows the scene of the step being read. */
+.motion [data-scenes] { position: sticky; top: var(--scenes-top, 96px); display: grid; }
+.motion [data-scenes] > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+.motion [data-scenes] > .is-active { opacity: 1; visibility: visible; transition: opacity .35s .1s; }
+
+@media print { .motion [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; } }
