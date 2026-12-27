@@ -15,10 +15,11 @@ Reads fast and widely, goes to primary sources, and separates what is known from
 
 | Area | Example tasks |
 |---|---|
-| Technology | Compare libraries, learn an unfamiliar codebase, trace how a feature works |
+| Technology | Compare libraries and services, check their limits, prices and licenses, learn an unfamiliar codebase, trace how a feature works |
 | Business | Map competitors, check market claims, profile an industry |
 | Science | Find and compare studies, summarise the evidence, spot conflicting results |
-| Law and policy | Find the rules that apply, track changes, collect official guidance for a lawyer to check |
+| Law and policy | Find the license, privacy and other rules that apply, track changes, collect official guidance for a lawyer to check |
+| Legal-risk check | Before an app goes public, look for missing privacy terms, tracking without consent, copied material or unclear subscriptions |
 | Health | Collect published guidance and evidence to discuss with a clinician |
 | Finance | Read company filings, compare fees, check where a figure comes from |
 | History and culture | Trace the origin of an idea, build a timeline |

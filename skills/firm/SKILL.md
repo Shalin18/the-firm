@@ -28,7 +28,7 @@ If the user types a name from an older version, treat `quick` as `base`, `medium
   `Budget: 90000 tokens, 20 minutes`
   When it replies, run its tests once yourself, then report. Do not redo or reread its work. If the tests fail or it sends a HANDOVER, finish the job yourself.
 - **`mid`:** in the same step as your first look at the task, read `${CLAUDE_PLUGIN_ROOT}/skills/firm/team.md` and follow it.
-- **`max`:** first call the skill `the-firm:firm-max`, then follow it.
+- **`max`:** begin your very first reply with one or two sentences of text telling the user that `max` works best with one complete prompt that names every feature, option, limit and rule, such as a product requirements document (PRD). In that same reply call the skill `the-firm:firm-max`, then follow it.
 
 At any level, read `team.md` before you call someone by name, or change nicknames, models or people.
 

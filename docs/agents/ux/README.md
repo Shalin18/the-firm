@@ -15,6 +15,7 @@ Walks through the experience as the person receiving it, says directly what will
 
 | Area | Example tasks |
 |---|---|
+| Product requirements | Find the steps, screens and messages a brief forgot, and say what can wait |
 | Product | Review a sign-up flow, simplify a screen, improve error messages |
 | Accessibility | Check wording, contrast, keyboard use and reading order |
 | Marketing | Judge a landing page, headline, advert or offer |

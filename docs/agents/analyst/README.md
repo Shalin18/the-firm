@@ -20,7 +20,7 @@ Sets the structure first, ties each claim to evidence and writes for the person 
 | Law | Summarise a contract, compare two versions, list obligations and dates for a lawyer to check |
 | Research | Structure a literature review, methods section or grant application |
 | Operations | Write a procedure, policy, handbook or incident report |
-| Software | Write a specification, README, API guide or release notes |
+| Software | Write a testable specification, README, user or API guide, or release notes |
 | Education | Create a study guide, lesson outline or marking rubric |
 | Personal | Draft a CV, cover letter, complaint or application |
 

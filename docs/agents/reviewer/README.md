@@ -16,6 +16,7 @@ Starts with the claims that would do the most damage if wrong, tests them, and r
 | Area | Example tasks |
 |---|---|
 | Software | Check code against its requirements, look for missed edge cases, confirm the tests prove something |
+| Final testing | Go through the main tasks from start to finish as each kind of user |
 | Finance | Recalculate totals, check formulas and find figures that disagree |
 | Law | Check a draft against its brief for missing terms, wrong dates and inconsistent definitions |
 | Research | Check that the sources support the claims and the statistics are right |

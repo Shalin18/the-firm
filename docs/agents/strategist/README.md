@@ -17,7 +17,7 @@ Names what winning looks like, looks for a stronger option nobody has suggested,
 |---|---|
 | Business | Choose a market, set pricing, decide whether to build, buy or partner |
 | Startups | Pick the first customer, decide what to cut, prepare for investor questions |
-| Technology | Choose an architecture, decide whether to rewrite, weigh a supplier |
+| Software architecture | Decide the parts of a system, where data lives, whether to rewrite, and what to build or buy |
 | Negotiation | Plan an opening position, a walk-away point and likely objections |
 | Product | Decide what to launch first and what to refuse |
 | Careers | Compare job offers, plan a promotion or salary conversation |
