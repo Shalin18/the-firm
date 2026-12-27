@@ -16,7 +16,7 @@ Orders steps by risk and dependency, cuts those that do not serve the goal, and 
 | Area | Example tasks |
 |---|---|
 | Projects | Break a goal into steps, owners and dates, and find what could block it |
-| Software | Plan a migration, release checklist or rollback |
+| Software | Split a product into stages with owners, dependencies and checks, or plan a migration |
 | Operations | Design an onboarding process, shift rota or supplier checklist |
 | Events | Plan a conference, launch or wedding from date to follow-up |
 | Research | Schedule a study, its data collection and its reviews |

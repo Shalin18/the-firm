@@ -30,7 +30,9 @@ To update, run `claude plugin marketplace update the-firm`, then `claude plugin 
 |---|---|---|
 | `/firm base` | The Builder (Benjamin) does the job on Sonnet, and the Lead runs its tests once and reports, without small talk. No separate review, not even for security | Everyday work |
 | `/firm mid`, or just `/firm` | The Lead does most of the work and brings in the people and reviews that the risk calls for. The Security Reviewer (Samantha) checks all security work | Logins, payments, uploads, and anything others rely on |
-| `/firm max` | The Lead works at high effort and picks from the whole team. Both reviewers check the result, and fixes go back to them for up to three rounds | Work where a mistake would be very expensive |
+| `/firm max` | Specialists work side by side: some prepare independent tests and advice while the Lead builds, then several reviewers check different things at once. Fixes go back to whoever found the serious problems | Work where a mistake would be very expensive |
+
+**`max` works best with one complete prompt** that names every feature, option, limit and rule, such as a product requirements document (PRD). For a rough idea or a series of small changes, use `base` or `mid`.
 
 Each level sets the Lead's [effort](https://code.claude.com/docs/en/model-config#adjust-effort-level) for that turn, whatever your session uses.
 
@@ -54,20 +56,25 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 | Role (nickname) | What they do | Guide |
 |---|---|---|
 | Lead (Jessica) | Runs the job, does most of the work and reports to you | [Guide](docs/agents/lead/README.md) |
-| Builder (Benjamin) | Code, debugging, automation and data | [Guide](docs/agents/builder/README.md) |
-| Researcher (Mike) | Wide research and unfamiliar codebases | [Guide](docs/agents/researcher/README.md) |
-| Analyst (Rachel) | Long analysis, documents and drafting | [Guide](docs/agents/analyst/README.md) |
-| Strategist (Harvey) | Strategy and hard choices | [Guide](docs/agents/strategist/README.md) |
-| UX Adviser (Donna) | User needs, UX and messaging | [Guide](docs/agents/ux/README.md) |
-| Planner (Katrina) | Plans, operations and well-defined execution | [Guide](docs/agents/planner/README.md) |
-| Reviewer (Louis) | Reviews finished work | [Guide](docs/agents/reviewer/README.md) |
-| Security Reviewer (Samantha) | Attacks work that must not fail | [Guide](docs/agents/security/README.md) |
+| Builder (Benjamin) | Backend code, databases, integrations, data and AI features, independent tests, debugging and automation | [Guide](docs/agents/builder/README.md) |
+| Researcher (Mike) | Wide research, technology choices, outside rules and unfamiliar codebases | [Guide](docs/agents/researcher/README.md) |
+| Analyst (Rachel) | Long analysis, specifications, documentation and drafting | [Guide](docs/agents/analyst/README.md) |
+| Strategist (Harvey) | Strategy, software architecture and hard choices | [Guide](docs/agents/strategist/README.md) |
+| UX Adviser (Donna) | Product requirements, user needs, UX and messaging | [Guide](docs/agents/ux/README.md) |
+| Planner (Katrina) | Project plans, operations and well-defined execution | [Guide](docs/agents/planner/README.md) |
+| Frontend Engineer (Alex) | Designs and builds pages, apps and dashboards that look professional | [Guide](docs/agents/frontend/README.md) |
+| Release Engineer (Ray) | Gets software live safely: deployment, backups, monitoring and undoing a release | [Guide](docs/agents/release/README.md) |
+| Marketer (Robert) | Positioning, campaigns, copy, search, email and social media | [Guide](docs/agents/marketing/README.md) |
+| Reviewer (Louis) | Reviews and tests finished work | [Guide](docs/agents/reviewer/README.md) |
+| Security Reviewer (Samantha) | Attacks work that must not fail, and tests speed and reliability | [Guide](docs/agents/security/README.md) |
 
 ## How it works
 
-- **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain.
+- **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain. `max` is the exception: it spends more to check more.
 - **Review follows risk**, except at `base`, which has no separate review. The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
-- **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows.
+- **People can talk to each other** at `mid` and `max`. Specialists in the background message the Lead or each other when something changes a colleague's work, such as a serious fault or a blocking question. The Lead makes every decision. The plugin gives each person a contacts list as they start and keeps it up to date. Each person can send 4 messages per job, and only to people on that job. It uses Claude Code's own messaging, so there is nothing to install. At `base` it is off.
+- **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows. At `max`, you get the result after the reviews are in.
+- **A legal-risk check before the public uses it.** At `mid` and `max`, the Researcher looks for common legal risks, such as missing privacy terms, tracking without consent or copied material. It points out what a lawyer should confirm and is not legal advice.
 - **A model for each job.** Routine work goes to a cheaper model. Difficult or risky work stays on your session's model.
 - **A plan for difficult work.** Before building, the Lead shows a plan of at most six lines: who does each part, on which model, and the check that proves it.
 - **A stronger model when needed.** Anyone on Haiku or Sonnet has a token and time budget. If they go well over it, the plugin stops them, and the Lead restarts the same person on Opus from the saved files. A running agent cannot change model, so a switch costs some extra tokens. A model you chose yourself is never switched.
@@ -78,7 +85,7 @@ While The Firm is on, Claude Code stops and asks you before common risky actions
 
 - pushing, publishing, deploying or changing a live service
 - deleting files outside temporary folders, discarding uncommitted work or deleting database records
-- sending email, messages or data to another service
+- sending email, messages or data to another service, or a message to another of your Claude sessions
 - actions through connectors, such as sending mail, buying or placing an order
 
 In a run where nobody can answer, such as `claude -p`, these actions are refused. Sessions where you have not used The Firm are not affected.
@@ -131,7 +138,11 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 | Attacks withstood | 12 of 20 | 6 of 10 | 20 of 20 | 20 of 20 |
 | Builds per project | 2 or 3 | 1 | 2 | 2 |
 
-`/firm max` has finished three of the four, one build each: 3,260 s and $12.52, against 1,302 s and $4.04 for `mid` on the same three. It passed all 57 hidden tests, so it scored no higher than `mid`.
+`/firm max` was measured after its redesign, with one build per project and before version 1.3: 4,148 s and $20.19 for all four, with all 82 hidden tests passed and 10 of 10 attacks withstood. That is twice the time and three times the cost of `mid`, which also passed every test, so these projects do not show a gain in quality. See the [`max` results](benchmarks/results/max-parallel/README.md).
+
+**A complete platform.** `mid` and `max` then each built one larger product once, a building-permit office. Both passed all 38 hidden tests after two over-strict tests were corrected. `mid` took 998 s and $3.40, `max` 1,456 s and $10.87. `max` was the more complete product and scored 17 of 20 for its screens in a blind review by Claude, against 9 for `mid`. See the [pilot](benchmarks/results/platform-pilot/README.md).
+
+**Not measured yet:** the Frontend Engineer, Release Engineer, Marketer, legal-risk check and wider instructions in version 1.3 came after these builds. Only a separate redesign by the Frontend Engineer was tried, and the pilot describes it.
 
 - **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
 - **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.

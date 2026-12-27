@@ -1,0 +1,46 @@
+# Frontend Engineer (Alex)
+
+**Makes software look and feel like a finished product.**
+
+Plans the look first, builds the screens, then checks real pictures of them at phone and desktop width and improves them. At `mid` and `max`, the Lead brings Alex in when a job creates or redesigns screens.
+
+| | |
+|---|---|
+| Role | Frontend Engineer |
+| Nickname | Alex |
+| Agent name | `the-firm:firm-frontend` |
+| Tools | Read, edit and write files, run commands, search the web |
+
+## What to ask for
+
+| Area | Example tasks |
+|---|---|
+| New products | Design and build the pages of an app, site or dashboard |
+| Redesign | Make an existing site look professional without changing what it does |
+| Forms | Sign-in, checkout and application forms with clear errors |
+| Data | Tables, filters, status badges and charts |
+| Phone apps | Design and build the screens of an iOS or Android app |
+| Phones | Fix layouts that break or scroll sideways on small screens |
+| Accessibility | Keyboard use, focus, labels and contrast |
+| Design system | One set of colors, type, buttons and cards for a product |
+
+These are examples, not limits.
+
+## How to ask
+
+Use the role or the nickname:
+
+```text
+/firm mid have the Frontend Engineer redesign the applications page
+/firm mid have Alex make this dashboard look professional on phones too
+```
+
+## What you get back
+
+What changed, the test results, what the final pictures show and what could not be checked.
+
+## Not the right choice for
+
+Deciding what users need, which is the UX Adviser's job, and logos, illustration or photography.
+
+[Back to the team](../../../README.md#the-team)

@@ -16,7 +16,11 @@ Prefers a simple working system to a clever one. Finds the cause of a bug before
 | Area | Example tasks |
 |---|---|
 | Software | Add a feature, fix a bug, write tests, refactor a module, upgrade a dependency |
-| Web and apps | Build a page, form, dashboard, API endpoint or browser extension |
+| Backend | Build an API, database, sign-in, background job or connection to another service |
+| Registers and money | Build a register, ledger or balance that always adds up and keeps its history |
+| Databases | Design tables and rules, or speed up slow queries |
+| AI features | Add search, summaries or an assistant to a product, with tests for wrong answers |
+| Independent tests | Write tests from the brief alone, without seeing the code |
 | Data | Clean a messy spreadsheet, merge files, write SQL, build a report from raw data |
 | Automation | Rename thousands of files, schedule a backup, turn a manual routine into a script |
 | Business | Build an invoice generator, stock tracker or quote calculator |

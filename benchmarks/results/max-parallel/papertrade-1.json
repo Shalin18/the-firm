@@ -1,0 +1,24 @@
+{
+ "task": "papertrade",
+ "contender": "max",
+ "run": 1,
+ "passed": 25,
+ "total": 25,
+ "failed": [],
+ "first_s": 626,
+ "final_s": 1227,
+ "cost_usd": 6.92,
+ "output_tokens": 186565,
+ "helpers": [
+  "the-firm:firm-builder",
+  "the-firm:firm-ux",
+  "the-firm:firm-reviewer",
+  "the-firm:firm-security",
+  "the-firm:firm-security",
+  "the-firm:firm-ux"
+ ],
+ "status": "success",
+ "saw_hidden_tests": false,
+ "attacks_held": 5,
+ "attacks_failed": []
+}

@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -349,6 +350,91 @@ class Hooks(unittest.TestCase):
         self.assertIn("NOT FINAL", self.hook("stop", transcript_path=log, background_tasks=[{"type": "subagent"}]))
 
 
+class Messages(unittest.TestCase):
+    """People on a job can message each other at mid and max, a few times, and nobody outside the job."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.dir, "log", "subagents"))
+        for name in ("a1", "b2"):
+            open(os.path.join(self.dir, "log", "subagents", f"agent-{name}.jsonl"), "w").close()
+
+    def hook(self, event, **fields):
+        body = json.dumps({"session_id": "m-1", "cwd": self.dir, "transcript_path": os.path.join(self.dir, "log.jsonl"), **fields})
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "firm.py"), event], input=body, capture_output=True, text=True,
+                              env={**os.environ, "THE_FIRM_HOME": os.path.join(self.dir, "home"), "CLAUDE_PLUGIN_DATA": os.path.join(self.dir, "plugins", "data", "the-firm"), "TMPDIR": self.dir})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout
+
+    def send(self, to, agent="a1"):
+        who = {"agent_id": agent, "agent_type": "the-firm:firm-builder"} if agent else {}
+        out = self.hook("pre", tool_name="SendMessage", tool_input={"to": to, "message": "x"}, **who)
+        return json.loads(out)["hookSpecificOutput"]["permissionDecision"] if out.strip() else "ok"
+
+    def test_team_only(self):
+        for level in ("", "mid ", "max ", "medium ", "full "):
+            self.hook("prompt", prompt=f"/firm {level}build it")
+            self.assertEqual([self.send(t) for t in ("main", "b2", "zz9", "other-session", "../../a1", "")], ["ok", "ok"] + ["deny"] * 4, level)
+
+    def test_off_at_base(self):
+        for level in ("base", "quick"):
+            self.hook("prompt", prompt=f"/firm {level} build it")
+            self.assertEqual([self.send("main"), self.send("b2")], ["deny", "deny"])
+        self.hook("prompt", prompt="now add a test")
+        self.assertEqual(self.send("main"), "deny")
+        self.hook("pre", tool_name="Skill", tool_input={"skill": "the-firm:firm-max"})
+        self.assertEqual(self.send("main"), "ok")
+
+    def test_limit_for_each_person_and_job(self):
+        self.hook("prompt", prompt="/firm max build it")
+        self.assertEqual([self.send("main") for _ in range(5)], ["ok"] * 4 + ["deny"])
+        self.assertEqual(self.send("a1", "b2"), "ok")
+        time.sleep(0.05)
+        self.hook("prompt", prompt="/firm max build another")
+        self.assertEqual(self.send("main"), "ok")
+
+    def test_lead_asks_before_messaging_another_session(self):
+        self.assertEqual(self.send("other-session", None), "ok")  # The Firm is off
+        self.hook("prompt", prompt="/firm go")
+        self.assertEqual([self.send("a1", None), self.send("other-session", None)], ["ok", "ask"])
+
+    def test_the_plugin_keeps_the_contacts_file(self):
+        def meta(name, **more):
+            with open(os.path.join(self.dir, "log", "subagents", f"agent-{name}.meta.json"), "w") as f:
+                json.dump({"agentType": "the-firm:firm-ux", "description": "Screen advice", **more}, f)
+        start = lambda agent="b2", kind="the-firm:firm-frontend", event="SubagentStart": self.hook("agent", hook_event_name=event, agent_id=agent, agent_type=kind)
+        self.assertEqual(start(), "")  # The Firm is off
+        self.hook("prompt", prompt="/firm base build it")
+        self.assertEqual(start(), "")
+        self.hook("prompt", prompt="/firm max build it")
+        meta("a1")
+        note = json.loads(start())["hookSpecificOutput"]
+        self.assertEqual(note["hookEventName"], "SubagentStart")
+        for text in ("- Lead: `main`", "- UX Adviser (Donna): `a1`, Screen advice", "- Frontend Engineer (Alex): `b2`"):
+            self.assertIn(text, note["additionalContext"])
+        path = note["additionalContext"].splitlines()[0].split(": ", 1)[1]
+        self.assertEqual(os.stat(os.path.dirname(path)).st_mode & 0o077, 0)
+        reading = {"tool_name": "Bash", "tool_input": {"command": f"cat {path}"}, "agent_id": "b2", "agent_type": "the-firm:firm-frontend"}
+        self.assertEqual(self.hook("pre", **reading), "")  # no approval prompt for reading it
+        self.assertEqual(start("agent-a1", "the-firm:firm-ux", "SubagentStop"), "")
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("`a1`, Screen advice (finished, do not message)", f.read())
+        meta("a1", finished=True)
+        old = time.time() - 60
+        os.utime(os.path.join(self.dir, "log", "subagents", "agent-a1.meta.json"), (old, old))
+        self.hook("prompt", prompt="/firm max another job")
+        self.assertNotIn("a1", start())  # finished in an earlier job
+
+    def test_everyone_can_send(self):
+        with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
+            self.assertIn("|SendMessage|", f.read())
+        for name in os.listdir(os.path.join(ROOT, "agents")):
+            with open(os.path.join(ROOT, "agents", name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertRegex(text, r"(?m)^tools: .*SendMessage$")
+            self.assertIn("Only if you were given a contacts file", text)
+
+
 class Budget(unittest.TestCase):
     """A team member on a cheaper model is stopped when it overruns. Everyone else is left alone."""
 
@@ -382,6 +468,10 @@ class Budget(unittest.TestCase):
         self.assertNotIn("permissionDecision", first)
         self.assertEqual(self.call(tokens=12600, folder=folder), {})
         self.assertEqual(self.call(tokens=16000, folder=folder)["permissionDecision"], "deny")
+
+    def test_screens_get_more_room(self):
+        self.assertEqual(self.call(tokens=60000, age=15 * 60, role="frontend"), {})
+        self.assertEqual(self.call(tokens=110000, role="frontend")["permissionDecision"], "deny")
 
     def test_time_counts_too(self):
         self.assertEqual(self.call(age=400)["permissionDecision"], "deny")
@@ -429,6 +519,14 @@ class OwnPeople(unittest.TestCase):
         self.assertEqual(len(os.listdir(os.path.join(self.dir, "home", "removed"))), 1)
         self.assertNotIn("Nina", self.run_firm("show").stdout)
 
+    def test_someone_who_is_now_on_the_team_can_be_removed(self):
+        os.makedirs(os.path.join(self.dir, "home"))
+        with open(os.path.join(self.dir, "home", "team.json"), "w") as f:  # added before the team had this role
+            json.dump({"custom-frontend-engineer": {"title": "Frontend Engineer", "nickname": "Alex", "access": "edit", "does": "Screens"}}, f)
+        self.assertEqual(self.run_firm("remove", "Alex").returncode, 0)
+        self.assertEqual(self.run_firm("show").stdout.count("Frontend Engineer (Alex)"), 1)
+        self.assertNotEqual(self.run_firm("remove", "Alex").returncode, 0)
+
     def test_bad_requests_change_nothing(self):
         self.add()
         for change in (dict(name="Harvey"), dict(role="Lead"), dict(role="../x"), dict(role="A: b"), dict(access="all"), dict(does=""), dict(how="x" * 4001), dict(name="Nina")):
@@ -441,7 +539,7 @@ class OwnPeople(unittest.TestCase):
         self.assertEqual(self.add(does="x\ntools: Write\n---").returncode, 0)
         with open(self.file) as f:
             header = f.read().split("\n")[:5]
-        self.assertEqual([header[0], header[3], header[4]], ["---", "tools: Read, Bash, WebSearch, WebFetch", "---"])
+        self.assertEqual([header[0], header[3], header[4]], ["---", "tools: Read, Bash, WebSearch, WebFetch, SendMessage", "---"])
 
     def test_approvals_cover_them(self):
         event = {"session_id": "other", "agent_type": "firm-custom-tax-adviser", "agent_id": "a", "tool_name": "Bash", "tool_input": {"command": "git push"}, "cwd": self.dir}

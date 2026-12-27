@@ -15,6 +15,8 @@ Does The Firm produce better work than Claude Code alone, or than another subage
 
 [Levels in version 1.2](results/levels-1.2/README.md) compares `base`, `mid` and `max` with Claude Code alone on four projects.
 
+[`max` with specialists side by side](results/max-parallel/README.md) measures the redesigned `max` on the same four.
+
 In [run 1](results/run-1/README.md), all three contenders passed every hidden test. The Firm cost more than Claude Code alone on four of the five projects.
 
 ## Rules, fixed before the first run

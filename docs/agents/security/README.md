@@ -16,8 +16,8 @@ Goes for the assumption that would do the most damage if wrong, and proves a wea
 | Area | Example tasks |
 |---|---|
 | Software security | Test logins, permissions, uploads, secrets and handling of hostile input in your own systems |
-| Reliability | Try huge, slow, broken and simultaneous requests |
-| Money and records | Look for double payments, lost updates and ways around a limit |
+| Speed and reliability | Measure it with a lot of data, many people at once, slow connections and sudden restarts |
+| Money and records | Look for double payments, lost updates and ways around a limit, also in payment services and exchanges |
 | Privacy | Find personal data that is exposed, logged or kept for no reason |
 | Plans | Find the single failure that would sink a launch or migration |
 | Business | Attack a pricing model, contract position or forecast |
