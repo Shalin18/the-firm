@@ -27,6 +27,10 @@ Chooses a look that fits the product and its users, builds the screens, then che
 
 These are examples, not limits.
 
+## The room background
+
+Most new products get a quiet animated background: two walls and a floor in a fine grid, in the product's own color. It stands still for people who prefer less motion. Open [the example](../../../skills/firm/assets/room-example.html) in a browser to see it, or say "without the room background" to leave it out.
+
 ## How to ask
 
 Use the role or the nickname:
