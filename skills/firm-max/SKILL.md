@@ -20,7 +20,7 @@ If you have not yet told the user that `max` works best with one complete prompt
 
 ## Set up the job page
 
-The plugin gives you the path of a job page when The Firm starts, and hands that page to everyone you start. Write it in the same step as the numbered list, in at most 80 lines, and keep it current:
+The plugin gives you the path of a job page when The Firm starts, and hands that page to everyone you start. It reaches them only if you wrote it after the user last typed `/firm`. If the job continues, update it. If a message starts a new job, replace it. Write it in the same step as the numbered list, in at most 80 lines, and keep it current:
 
 - `Budget: <tokens> tokens, <minutes> minutes` on a line of its own, for the whole job. As a guide: 150,000 and 45 for a small product, 350,000 and 90 for a large one, 500,000 and 120 when mistakes could harm people or lose money. A limit from the user always wins. Tell the user the number in the plan.
 - The numbered requirements, and the decisions with their reasons.
@@ -29,7 +29,7 @@ The plugin gives you the path of a job page when The Firm starts, and hands that
 
 Point to it in briefs instead of repeating it. When something on it changes, change the page first, then message whoever it affects. It holds no secrets or personal data. If an independent tester must stay blind, it does not describe how the work is built.
 
-**The budget.** The plugin reminds you at 80% and at 100%, counted from the user's last message. At 100%, start nothing new, bring the work to a safe state, and ask the user whether to go on, with what is done, what is open and what more it would take. If nobody can answer, stop there and report. Never skip a serious check to stay inside it.
+**The budget.** The plugin reminds you at 80% and at 100%, counted from the user's last message. It counts written tokens and time, not the context that is sent again, so staying inside it does not prove that the job was cheap. At 100%, start nothing new, bring the work to a safe state, and ask the user whether to go on, with what is done, what is open and what more it would take. If nobody can answer, stop there and report. Never skip a serious check to stay inside it.
 
 **Keep your own conversation small.** Read parts of files, not whole ones, and send long output to a file. If this conversation was already long when the job began, let a fresh Builder on the session's model write the core from the job page, and keep the decisions, the joining and the checks yourself.
 
@@ -87,7 +87,7 @@ Give every specialist the field to work in, for example "payments specialist" or
 
 ## 3. Join it up
 
-As soon as your own tests pass, run the automatic checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <folder>`, with `--url <page>` for a server on this computer. It runs the project's own tests, linters and type checks, looks for secrets and basic HTML faults, and sends up to 60 requests at once. It runs the project's code, so use it only on work that the user trusts. Fix what fails before any person reviews. Put its result on the job page, so that nobody repeats it.
+As soon as your own tests pass, run the automatic checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <folder>`, with `--url <page>` for a server on this computer. It runs the project's own tests, linters and type checks, looks for secrets and basic HTML faults, and sends up to 60 requests at once. It runs the project's code, so use it only on work that the user trusts. Fix what fails before any person reviews, and look yourself at anything marked LOOK. If it finds a secret, never change or delete the user's key: keep it out of what is shared, and tell the user. Put its result on the job page, so that nobody repeats it.
 
 Then start the review in step 4, even if an adviser or the independent tester is still working. Wait only for people who build a part of the result, such as the Builder or the Frontend Engineer: join their part, rerun the tests, then start the review. When the first half of the blind tests arrives, and always before you deliver, run it against your work, split into parts that run at the same time if it is slow. Settle each difference from the brief, not by majority. Use the advice that arrived, and prefer the simplest design that meets every requirement: complicated fixes cause new faults.
 

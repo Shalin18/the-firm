@@ -105,7 +105,7 @@ Security comes first: work that reads files or requests from outside is security
 
 ## 3. Brief people well
 
-- **Job page.** When you start two or more people, write the job page first. The plugin gave you its path and hands it to everyone you start: requirements, decisions, shared formats and names, commands, who owns which files, and if you want a reminder, `Budget: <tokens> tokens, <minutes> minutes` for the whole job. Keep it under 80 lines, without secrets or personal data, and point to it instead of repeating it.
+- **Job page.** When you start two or more people, write the job page first, and replace one left by an earlier job. The plugin gave you its path and hands it to everyone you start: requirements, decisions, shared formats and names, commands, who owns which files, and if you want a reminder, `Budget: <tokens> tokens, <minutes> minutes` for the whole job. Keep it under 80 lines, without secrets or personal data, and point to it instead of repeating it.
 - **Scripts before people.** Before a review of software, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <folder>` once, with `--url <page>` for a server on this computer, and fix what fails. It runs the project's own code, so use it only on work that the user trusts. Tell the reviewer the result, so that nobody repeats it.
 - **Lessons.** For work with real risk, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" lessons <two or three words>` lists what earlier jobs taught. When the user asks you to remember or forget a check, use `lesson "<field>" "<check>"` or `forget <number>`.
 

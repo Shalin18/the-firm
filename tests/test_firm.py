@@ -479,8 +479,14 @@ class Job(unittest.TestCase):
         self.assertNotIn("Job page", start())
         path = self.page("Requirements")
         self.assertIn(f"Job page, read it first: {path}", json.loads(start())["hookSpecificOutput"]["additionalContext"])
-        self.assertIn("exists already", self.hook("prompt", prompt="/firm mid another"))
-        self.assertIn("Job page", self.hook("session"))
+        self.hook("prompt", prompt="now add a search box")
+        self.assertIn("Job page, read it first", start())  # the same job goes on
+        self.assertIn("written for this job", self.hook("session"))
+        time.sleep(0.05)
+        self.assertIn("earlier job's page", self.hook("prompt", prompt="/firm mid another"))
+        self.assertNotIn("Job page", start())  # an earlier job's page would mislead
+        self.write(10 ** 9)
+        self.assertEqual(self.act(), {})  # and so would its budget
         self.assertNotIn("Job page", self.hook("prompt", prompt="/firm base small"))
 
     def test_job_budget_reminds_and_never_blocks(self):
@@ -503,6 +509,33 @@ class Job(unittest.TestCase):
         self.assertEqual(self.act(agent_id="b2", agent_type="the-firm:firm-builder"), {})  # only the Lead
         self.assertIn('"ask"', self.hook("pre", tool_name="Bash", tool_input={"command": "git push"}))  # approval still comes first
 
+    def test_reminder_is_not_lost_on_a_settings_command_or_a_new_person(self):
+        script = os.path.join(ROOT, "scripts", "firm.py")
+        for tool, data in (("Bash", {"command": f'python3 "{script}" lessons health'}), ("Agent", {"prompt": "git push", "subagent_type": "the-firm:firm-builder"})):
+            self.page("Budget: 100 tokens, 90 minutes")
+            self.write(500)
+            out = json.loads(self.hook("pre", tool_name=tool, tool_input=data))["hookSpecificOutput"]
+            self.assertIn("used up", out["additionalContext"])
+            self.assertNotIn("permissionDecision", out)
+            self.assertEqual(self.hook("pre", tool_name=tool, tool_input=data), "")
+            time.sleep(0.05)
+        with open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
+            self.assertIn('"Agent|Task|', f.read())
+
+    def test_installed_checks_need_no_approval(self):
+        import shutil
+        place = os.path.join(self.dir, "plugins", "cache", "the-firm", "the-firm", "9.9.9", "scripts")
+        shutil.copytree(os.path.join(ROOT, "scripts"), place, ignore=shutil.ignore_patterns("__pycache__"))
+        self.hook("prompt", prompt="/firm max go")
+        def ask(command):
+            body = json.dumps({"session_id": "j-1", "cwd": self.dir, "transcript_path": self.dir + "/log.jsonl", "tool_name": "Bash", "tool_input": {"command": command}})
+            return subprocess.run([sys.executable, os.path.join(place, "firm.py"), "pre"], input=body, capture_output=True, text=True, env=self.env).stdout
+        plain = f'python3 "{place}/check.py"'
+        for good in (plain, plain + " .", plain + ' "/Users/x/my project" --url http://127.0.0.1:8000/ --seconds 60'):
+            self.assertEqual(ask(good), "", good)
+        for bad in (plain + " .; git push", plain + " . && rm -rf ~", plain + " $(git push)", plain + ' "`git push`"', plain + f" . > {place}/guard.py", plain + " .\ngit push", f'python3 "{place}/guard.py"'):
+            self.assertIn('"ask"', ask(bad), bad)
+
     def test_odd_job_pages_are_harmless(self):
         for text in ("", "no budget", "Budget: 0 tokens, 0 minutes", "Budget: , tokens, 5 minutes", "Budget: lots", "\x00" * 50):
             self.page(text)
@@ -518,8 +551,8 @@ class Job(unittest.TestCase):
         for bad in (("lesson", "Money"), ("lesson", "", "x"), ("lesson", "Money", "x" * 241), ("lesson", "a\x07b", "x"), ("forget", "2"), ("forget", "0"), ("forget", "x")):
             self.assertNotEqual(self.firm(*bad).returncode, 0, bad)
         self.assertIn("Forgot", self.firm("forget", "1").stdout)
-        for n in range(60):
-            self.firm("lesson", "Field", f"check {n}")
+        with open(os.path.join(self.dir, "home", "lessons.json"), "w") as f:
+            json.dump([{"field": "Field", "check": f"check {n}"} for n in range(60)], f)
         self.assertIn("limit", self.firm("lesson", "Field", "one more").stderr)
         with open(os.path.join(self.dir, "home", "lessons.json"), "w") as f:
             f.write('{"broken": 1}')
@@ -561,6 +594,56 @@ class Job(unittest.TestCase):
         self.assertIn("TIME Python tests", self.check(root, "--seconds", "5").stdout)
         for url in ("https://example.com/", "http://127.0.0.1.example.com/", "file:///etc/passwd"):
             self.assertIn("must be on this computer", self.check(root, "--url", url).stderr)
+
+    def test_checks_look_in_the_right_places(self):
+        root = os.path.join(self.dir, "deep")
+        os.makedirs(os.path.join(root, "tests", "unit"))
+        def put(name, text):
+            with open(os.path.join(root, name), "w") as f:
+                f.write(text)
+        put("tests/unit/test_a.py", "import unittest\nclass A(unittest.TestCase):\n    def test_a(self): self.fail()\n")
+        key = "AKIA" + "ABCDEFGHIJKLMNOP"
+        put(".env", f"KEY={key}\n")
+        put(".gitignore", ".env\n")
+        subprocess.run(["git", "init", "-q", root], check=True)
+        out = self.check(root).stdout
+        self.assertIn("FAIL Python tests", out)
+        self.assertIn("ok   Secrets", out)  # the user's own ignored key is not a fault
+        put("notes.md", key)
+        self.assertIn("notes.md:1", self.check(root).stdout)
+        put("tests/unit/test_a.py", "")
+        self.assertIn("no tests ran", self.check(root).stdout)
+
+    def test_load_is_reported_honestly(self):
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        root, seen = os.path.join(self.dir, "empty"), []
+        os.makedirs(root)
+        class Site(BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.path)
+                code = {"/": 200, "/gone": 404, "/away": 302, "/login": 302, "/limit": 200 if seen.count("/limit") < 30 else 429, "/weak": 200 if seen.count("/weak") < 30 else 500}[self.path]
+                self.send_response(code)
+                if code == 302:
+                    self.send_header("Location", "http://example.invalid/" if self.path == "/away" else "/")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            def log_message(self, *_):
+                pass
+        class Server(ThreadingHTTPServer):
+            request_queue_size = 128
+        server = Server(("127.0.0.1", 0), Site)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        run = lambda path: self.check(root, "--url", f"http://127.0.0.1:{server.server_port}{path}")
+        good = run("/")
+        self.assertIn("ok   Load", good.stdout)
+        self.assertEqual(good.returncode, 0)
+        for path, words in (("/gone", "FAIL Load: not measured, because one request got 404"), ("/away", "FAIL Load: not measured, because one request got 302"),
+                            ("/login", "ok   Load: measured http"), ("/limit", "LOOK Load"), ("/weak", "FAIL Load")):
+            self.assertIn(words, run(path).stdout, path)
+        self.assertEqual((seen.count("/gone"), seen.count("/away")), (1, 1))
 
     def test_everyone_works_lean(self):
         for name in os.listdir(os.path.join(ROOT, "agents")):

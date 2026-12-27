@@ -308,7 +308,7 @@ def level_in(text):
     return "base" if first in ("base", "quick") else "team"
 
 
-def start(session, level="team"):
+def start(session, level="team", opened=None):
     folder = os.path.join(DATA, "sessions")
     if os.path.isdir(folder):
         for name in os.listdir(folder):
@@ -318,7 +318,7 @@ def start(session, level="team"):
                     os.remove(path)
             except FileNotFoundError:
                 pass  # another session starting now has already moved or removed it
-    write_json(state_path(session), {"job_started": time.time(), "asked": 0, "level": level})
+    write_json(state_path(session), {"job_started": time.time(), "opened": opened or time.time(), "asked": 0, "level": level})
 
 
 def on_prompt(event):
@@ -333,7 +333,10 @@ def on_prompt(event):
     typed = re.match(r"/(the-firm:)?firm(\s|$)", prompt)
     state = load_state(session)
     if typed or state:
-        start(session, level_in(prompt[typed.end():]) if typed else state.get("level", "team"))
+        if typed:
+            start(session, level_in(prompt[typed.end():]))
+        else:
+            start(session, state.get("level", "team"), state.get("opened") or state.get("job_started"))
     if typed:
         note = "\n".join(filter(None, (notes(), job_note(session))))
         if note:
@@ -377,6 +380,8 @@ def on_pre(event):
         if event.get("agent_id") and re.search(r"firm\.py[\"']? (lesson|forget) ", str(data["command"])):
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                                      "permissionDecisionReason": "Only the Lead saves lessons. Put it in your final reply."}}))
+        elif over:
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", **over}}))
         return
     if hasattr(signal, "alarm"):
         signal.alarm(8)  # too slow to check counts as a failure, and run.sh then asks the user
@@ -440,7 +445,17 @@ def job_note(session):
     if not state or state.get("level") == "base":
         return ""
     path = job_page(session)
-    return f"Job page: {path}" + (" (it exists already; if it is from an earlier job, replace it)" if os.path.exists(path) else "")
+    if page_is_current(session, state):
+        return f"Job page: {path} (written for this job)"
+    return f"Job page: {path}" + (" (an earlier job's page is there: update it if this continues that job, otherwise replace it. Nobody is given it until you do)" if os.path.exists(path) else "")
+
+
+def page_is_current(session, state):
+    """Written since the user last typed /firm. A page left by an earlier job would mislead whoever reads it."""
+    try:
+        return os.path.getmtime(job_page(session)) >= (state.get("opened") or state["job_started"])
+    except (OSError, KeyError):
+        return False
 
 
 def on_agent(event):
@@ -479,7 +494,7 @@ def on_agent(event):
     if starting:
         note = f"Contacts file for this job: {path}\nYou are `{me}`. The plugin adds people as they start and marks those who finish. So far:\n" + "\n".join(lines)
         page = job_page(event["session_id"])
-        if os.path.exists(page):
+        if page_is_current(event["session_id"], state):
             note = f"Job page, read it first: {page}\n" + note
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "SubagentStart", "additionalContext": note}}))
 
@@ -562,7 +577,7 @@ def over_budget(event):
 
 def job_budget(event, state):
     """Remind the Lead when the whole job nears or passes the budget on the job page. It never blocks."""
-    if not state or state.get("level") == "base" or event.get("agent_id"):
+    if not state or state.get("level") == "base" or event.get("agent_id") or not page_is_current(event["session_id"], state):
         return {}
     marker = state_path(event["session_id"])[:-5] + ".jobbudget"
     try:
@@ -589,7 +604,7 @@ def job_budget(event, state):
         return {}
     if step <= told:
         return {}
-    facts = f"{written:,} of {limit:,} tokens and {spent:.0f} of {minutes:g} minutes used since the user's last message"
+    facts = f"{written:,} of {limit:,} written tokens and {spent:.0f} of {minutes:g} minutes used since the user's last message"
     if step < 100:
         return {"additionalContext": f"The job budget is nearly used ({facts}). Finish what proves the result and drop what only polishes it."}
     return {"additionalContext": f"The job budget is used up ({facts}). Start nothing new. Bring the work to a safe state, then tell the user what is done, what is still open "
@@ -597,7 +612,10 @@ def job_budget(event, state):
 
 
 def is_settings_command(command):
-    """Allow only a plain call to this script's own settings commands."""
+    """Allow only a plain call to this script's own settings commands, or to check.py beside it."""
+    checks = re.escape(os.path.join(os.path.dirname(os.path.abspath(__file__)), "check.py"))
+    if re.fullmatch(rf"""python3 (-I )?(["']?){checks}\2( ("[^"$`\\]*"|'[^']*'|[\w.:/=~-]+))*""", command.strip()):
+        return True
     here = re.escape(os.path.abspath(__file__))
     return bool(re.fullmatch(rf"""python3 (-I )?["']?{here}["']? (show|reset|set|add|remove|lessons|lesson|forget)( ("[^"$`\\]*"|'[^']*'|[\w.:-]+))*""", command.strip()))
 

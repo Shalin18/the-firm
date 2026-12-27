@@ -70,13 +70,13 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 
 ## How it works
 
-- **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain. `max` is the exception: it spends more to check more.
+- **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain. `max` checks more, but it too starts only the people whom the risk calls for.
 - **Review follows risk**, except at `base`, which has no separate review. The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
 - **People can talk to each other** at `mid` and `max`. Specialists in the background message the Lead or each other when something changes a colleague's work, such as a serious fault or a blocking question. The Lead makes every decision. The plugin gives each person a contacts list as they start and keeps it up to date. Each person can send 4 messages per job, and only to people on that job. It uses Claude Code's own messaging, so there is nothing to install. At `base` it is off.
 - **One page for everyone.** At `mid` and `max`, the Lead keeps a short job page with the requirements, decisions, commands and file owners, and the plugin gives it to each person who starts. Nobody works out the same thing twice.
 - **Scripts first, then people.** A built-in script runs your project's own tests and checks, looks for secrets and basic page faults, and tries many requests at once. Reviewers then judge what a script cannot. It installs nothing.
 - **Reviews grow with the risk.** Even `max` starts with the reviewers that the work needs, and adds others for shared services, public products or after a serious finding.
-- **A budget for the whole job.** `max` sets one at the start. The plugin reminds the Lead at 80% and 100%, and the Lead then asks you before going on. It is a reminder, not a hard stop.
+- **A budget for the whole job.** `max` sets one at the start. The plugin reminds the Lead at 80% and 100%, and the Lead then asks you before going on. It counts time and written tokens, not the context that is read again, so it is a reminder and not a cap on cost.
 - **Lessons.** A serious fault can become a check for later jobs. Lessons are kept only on your computer, in `~/.claude/the-firm/lessons.json`. Ask The Firm to show, add or forget one.
 - **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows. At `max`, you hear when a first version runs, marked as not reviewed, and get the final result after the reviews are in.
 - **A legal-risk check before the public uses it.** At `mid` and `max`, the Researcher looks for common legal risks, such as missing privacy terms, tracking without consent or copied material. It points out what a lawyer should confirm and is not legal advice.

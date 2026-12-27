@@ -9,7 +9,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Monitor|Write|Edit|NotebookEdit|Skill|Artifact|RemoteTrigger|SendMessage|mcp__.*",
+        "matcher": "Agent|Task|Bash|PowerShell|Monitor|Write|Edit|NotebookEdit|Skill|Artifact|RemoteTrigger|SendMessage|mcp__.*",
         "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" pre", "timeout": 30 }]
       }
     ],

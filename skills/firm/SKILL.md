@@ -19,7 +19,7 @@ The first word may set the level for that task:
 |---|---|
 | `base` | One Builder (Benjamin) on Sonnet does the job and you check it. No separate review, not even for security, unless the user asks |
 | `mid`, or no level word | You, plus the people and reviews the risk calls for. Security work always gets the Security Reviewer (Samantha) |
-| `max` | The best result the team can give, whatever it costs. You choose from everyone |
+| `max` | The best result the team can give, without waste. You choose from everyone, and start only the people whom the risk calls for |
 
 If the user types a name from an older version, treat `quick` as `base`, `medium` as `mid` and `full` as `max`. In your own messages, use only the current names.
 

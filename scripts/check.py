@@ -5,7 +5,8 @@
 
 It finds tests, linters and type checkers that the project already has, looks for secrets and basic faults in
 HTML, and with --url sends many requests at once to a server on this computer. It installs nothing. The full
-output of each check is kept in a file, so that only failures need reading. Exit code 1 means something failed.
+output of each check is kept in a file, so that only failures need reading. LOOK means that a person must judge
+it. Exit code 1 means that something failed, ran out of time or needs a look.
 """
 import argparse
 import json
@@ -30,6 +31,17 @@ TEXT = (".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".yml", ".yaml", ".toml", 
 
 
 def files(root):
+    """Text files that would be shared: in a git project, not the ignored ones, such as a private .env."""
+    fits = lambda path: (path.endswith(TEXT) or os.path.basename(path).startswith(".env")) and os.path.isfile(path) and not os.path.islink(path) and os.path.getsize(path) < 1_000_000
+    try:
+        git = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root, capture_output=True, timeout=20)
+        if git.returncode == 0:
+            for name in sorted(set(os.fsdecode(git.stdout).split("\0")) - {""})[:20000]:
+                if not {"node_modules", ".venv", "venv"} & set(name.split("/")) and fits(os.path.join(root, name)):
+                    yield os.path.join(root, name)
+            return
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     count = 0
     for folder, names, found in os.walk(root):
         names[:] = [n for n in names if n not in SKIP]
@@ -38,13 +50,26 @@ def files(root):
             if count > 20000:
                 return
             path = os.path.join(folder, name)
-            if (name.endswith(TEXT) or name.startswith(".env")) and not os.path.islink(path) and os.path.getsize(path) < 1_000_000:
+            if fits(path):
                 yield path
 
 
 def read(path):
     with open(path, encoding="utf-8", errors="replace") as f:
         return f.read()
+
+
+def test_folders(root):
+    """Where Python tests start, at any depth. A package is started from the folder that holds it."""
+    found, any_name = set(), False
+    for folder, names, inside in os.walk(root):
+        names[:] = [n for n in names if n not in SKIP and not n.startswith(".")]
+        any_name = any_name or any(re.match(r"test_.*\.py$|.*_test\.py$", n) for n in inside)
+        if any(re.match(r"test.*\.py$", n) for n in inside) and any(re.match(r"test_.*\.py$|.*_test\.py$|tests?\.py$", n) for n in inside):
+            while folder != root and os.path.exists(os.path.join(folder, "__init__.py")):
+                folder = os.path.dirname(folder)
+            found.add(folder)
+    return sorted(found), any_name
 
 
 def commands(root):
@@ -55,10 +80,15 @@ def commands(root):
     tool = lambda name: next((p for p in (os.path.join(os.path.dirname(python), name), shutil.which(name)) if p and os.path.exists(p)), None)
     config = read(local("pyproject.toml")) if has("pyproject.toml") else ""
     out = {}
-    tests = [local(d) for d in ("tests", "test") if os.path.isdir(local(d))]
-    if any(re.match(r"test_.*\.py$|.*_test\.py$", n) for d in tests + [root] for n in os.listdir(d)):
+    tests, any_name = test_folders(root)
+    if tests or any_name:
         pytest = subprocess.run([python, "-c", "import pytest"], capture_output=True, cwd=root, timeout=20).returncode == 0
-        out["Python tests"] = [python, "-m", "pytest", "-q", "-x", "--no-header"] if pytest else [python, "-m", "unittest", "discover"] + (["-s", tests[0]] if tests else [])
+        if pytest:
+            out["Python tests"] = [python, "-m", "pytest", "-q", "--no-header"]
+        else:
+            for folder in tests or [root]:
+                name = os.path.relpath(folder, root)
+                out["Python tests" + ("" if len(tests) < 2 else f" in {name}")] = [python, "-m", "unittest", "discover", "-s", folder]
     if tool("ruff") and (has("ruff.toml", ".ruff.toml") or "[tool.ruff" in config):
         out["ruff"] = [tool("ruff"), "check", "."]
     if tool("mypy") and (has("mypy.ini") or "[tool.mypy" in config):
@@ -90,9 +120,11 @@ def run(name, command, root, folder, seconds):
         except subprocess.TimeoutExpired:
             os.killpg(child.pid, signal.SIGKILL)
             child.wait()
-            return name, None, f"did not finish in {seconds} s", path
+            return name, "TIME", f"did not finish in {seconds} s", path
     lines = [x.strip() for x in read(path).splitlines() if x.strip()]
-    return name, code == 0, (lines[-1][:160] if lines else f"exit code {code}"), path
+    if "tests" in name and re.search(r"^(Ran 0 tests|no tests ran)", read(path), re.M):
+        return name, "FAIL", "no tests ran", path
+    return name, "ok" if code == 0 else "FAIL", (lines[-1][:160] if lines else f"exit code {code}"), path
 
 
 class Page(HTMLParser):
@@ -137,38 +169,63 @@ def scan(root, folder):
             page.problems += [(1, what) for what, ok in (("no lang on <html>", page.lang), ("no <title>", page.title)) if not ok]
             pages += [f"{name}:{line} {what}" for line, what in sorted(page.problems)]
     out = []
-    for name, found, clean in (("Secrets", secrets, "none found in the current files"), ("HTML basics", pages, f"{count} pages looked at")):
+    for name, found, clean in (("Secrets", secrets, "none found in the current files that git does not ignore"), ("HTML basics", pages, f"{count} pages looked at")):
         if name == "HTML basics" and not count:
             continue
         path = os.path.join(folder, name.replace(" ", "-") + ".txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(found) + "\n")
-        out.append((name, not found, f"{len(found)}, first: {'; '.join(found[:3])}" if found else clean, path))
+        out.append((name, "FAIL" if found else "ok", f"{len(found)}, first: {'; '.join(found[:3])}" if found else clean, path))
     return out
 
 
+def is_local(url):
+    try:
+        parts = urllib.parse.urlsplit(url)
+        return parts.scheme in ("http", "https") and parts.hostname in ("localhost", "127.0.0.1", "::1")
+    except ValueError:
+        return False
+
+
+class StayLocal(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_local(newurl):
+            raise urllib.error.HTTPError(req.full_url, code, "leads to another computer", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def load(url, folder):
+    opener, ends = urllib.request.build_opener(urllib.request.ProxyHandler({}), StayLocal), set()
+
     def one(_):
         began = time.time()
         try:
-            with urllib.request.urlopen(url, timeout=10) as answer:
+            with opener.open(url, timeout=10) as answer:
                 answer.read(1_000_000)
+                ends.add(answer.geturl())
                 return answer.status, time.time() - began
         except urllib.error.HTTPError as error:
             return error.code, time.time() - began
         except (OSError, ValueError) as error:
             return type(error).__name__, time.time() - began
-    lines, good = [], True
+    first = one(0)[0]
+    if not isinstance(first, int) or not 200 <= first < 300:
+        return "Load", "FAIL", f"not measured, because one request got {first} instead of the page", "none"
+    lines, state = [], "ok"
+    if ends - {url}:
+        lines.append(f"measured {sorted(ends)[0][:120]}, where the address leads")
     for many in (1, 20, 60):
         with ThreadPoolExecutor(many) as pool:
             answers = list(pool.map(one, range(many)))
         bad = [a for a, _ in answers if not isinstance(a, int) or a >= 500]
-        good = good and not bad
-        lines.append(f"{many} at once: {many - len(bad)} answered, slowest {max(t for _, t in answers):.2f} s" + (f", failed with {sorted(set(map(str, bad)))}" if bad else ""))
+        refused = [a for a, _ in answers if isinstance(a, int) and 300 <= a < 500]
+        state = "FAIL" if bad or state == "FAIL" else "LOOK" if refused else state
+        lines.append(f"{many} at once: {many - len(bad) - len(refused)} answered, slowest {max(t for _, t in answers):.2f} s"
+                     + (f", {len(refused)} refused with {sorted(set(refused))}" if refused else "") + (f", {len(bad)} failed with {sorted(set(map(str, bad)))}" if bad else ""))
     path = os.path.join(folder, "load.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    return "Load", good, "; ".join(lines), path
+    return "Load", state, "; ".join(lines), path
 
 
 def main():
@@ -180,10 +237,8 @@ def main():
     root = os.path.abspath(args.folder)
     if not os.path.isdir(root):
         sys.exit(f"Not a folder: {root}")
-    if args.url:
-        parts = urllib.parse.urlsplit(args.url)
-        if parts.scheme not in ("http", "https") or parts.hostname not in ("localhost", "127.0.0.1", "::1"):
-            sys.exit("--url must be on this computer: localhost or 127.0.0.1")
+    if args.url and not is_local(args.url):
+        sys.exit("--url must be on this computer: localhost or 127.0.0.1")
     folder = tempfile.mkdtemp(prefix="firm-check-")
     found = commands(root)
     with ThreadPoolExecutor(3) as pool:
@@ -191,11 +246,11 @@ def main():
         results = scan(root, folder) + [job.result() for job in jobs]
     if args.url:
         results.append(load(args.url, folder))   # alone, so that the tests do not slow it down
-    for name, good, note, path in results:
-        print(f"{'ok  ' if good else 'FAIL' if good is False else 'TIME'} {name}: {note}" + ("" if good else f"\n     details: {path}"))
+    for name, state, note, path in results:
+        print(f"{state:4} {name}: {note}" + ("" if state == "ok" else f"\n     details: {path}"))
     if not any("tests" in n or n == "npm test" for n in found):
         print("note No automatic tests were found")
-    sys.exit(0 if all(r[1] for r in results) else 1)
+    sys.exit(0 if all(r[1] == "ok" for r in results) else 1)
 
 
 if __name__ == "__main__":
