@@ -1,6 +1,6 @@
 # Scorecard, fixed before the first build
 
-**Question:** is `max` on this branch (planned as 1.4) more effective than `max` in 1.3.0?
+**Question:** is `max` on this branch (planned as 1.3.1) more effective than `max` in 1.3.0?
 
 **Builds:** one each of `reconcile-platform` (a complete product where mistakes cost money) and `queue` (small), with Opus 5.6 at medium effort. Old and new run side by side on the same computer. The `max` rules were not tuned on `reconcile-platform`, and no `max` had built it before.
 
@@ -16,4 +16,4 @@
 - *Better:* more hidden tests passed, or equal with fewer serious faults in step 2, at no more than 1.25 times the cost.
 - *Cheaper* or *faster:* at least 15% less over both projects, with no loss in steps 1 and 2.
 - Smaller differences count as no difference: with one build each, they can be chance.
-- *Worse:* fewer hidden tests passed or a new serious fault. Then 1.4 is not released before the user decides.
+- *Worse:* fewer hidden tests passed or a new serious fault. Then 1.3.1 is not released before the user decides.
