@@ -1,0 +1,14 @@
+[
+  {"field": "Text input", "check": "\"No X, Y\" denies only X. Test denials before, between and after other facts, and \"can't\" beside a real symptom or fact."},
+  {"field": "Health and safety", "check": "A dangerous situation described with a low score or calm words must still get the warning. Test it in many wordings."},
+  {"field": "Health and safety", "check": "A filter against false alarms can silence real ones. Test real cases that contain the filtered words."},
+  {"field": "Servers", "check": "Run 20, 60 and 200 requests at once. Look for a freeze, refused requests and database sessions that wait for each other."},
+  {"field": "Servers", "check": "Open many connections that never finish their headers or body, and see whether everyone else still gets an answer."},
+  {"field": "Uploads", "check": "Send a burst of large files. One slow job must not take every worker."},
+  {"field": "Storage", "check": "Stop the program in the middle of a save, and with several writers. Every confirmed record must still be there."},
+  {"field": "Screens", "check": "Look at each picture you deliver: is it the right page, in the right state, with nothing cut off on a phone?"},
+  {"field": "Screens", "check": "After sending a form, go back and start again: old answers must not leak into the next entry."},
+  {"field": "Fixes", "check": "The last fix before delivery is the likeliest new fault. Someone else tests it and what is next to it."},
+  {"field": "Data", "check": "Before publishing, look in the whole history of the repository for personal data and secrets, not only in the current files."},
+  {"field": "Tests", "check": "Tests written by the builder pass on the builder's assumptions. Try inputs from someone who has not seen the code."}
+]

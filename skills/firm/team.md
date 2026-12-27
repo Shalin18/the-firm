@@ -105,6 +105,10 @@ Security comes first: work that reads files or requests from outside is security
 
 ## 3. Brief people well
 
+- **Job page.** When you start two or more people, write the job page first. The plugin gave you its path and hands it to everyone you start: requirements, decisions, shared formats and names, commands, who owns which files, and if you want a reminder, `Budget: <tokens> tokens, <minutes> minutes` for the whole job. Keep it under 80 lines, without secrets or personal data, and point to it instead of repeating it.
+- **Scripts before people.** Before a review of software, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <folder>` once, with `--url <page>` for a server on this computer, and fix what fails. It runs the project's own code, so use it only on work that the user trusts. Tell the reviewer the result, so that nobody repeats it.
+- **Lessons.** For work with real risk, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" lessons <two or three words>` lists what earlier jobs taught. When the user asks you to remember or forget a check, use `lesson "<field>" "<check>"` or `forget <number>`.
+
 - Launch independent people in one message, and do your own part while they work.
 - Keep each brief under about 150 words: goal, absolute paths, scope, the deliverable, and how to know it is done. Point to files instead of pasting them. Subagents cannot see this conversation, so include every limit the user set.
 - Tell reviewers what you already verified and where you are least sure, so they do not repeat it. For a security review, also ask for these where they apply: oversized fields, thousands of unfinished connections, malformed files, and someone acting on information that changed after they saw it.

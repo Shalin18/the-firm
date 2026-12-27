@@ -7,7 +7,7 @@ effort: high
 
 # The Firm at max
 
-The user wants the best result the team can give. Spend tokens freely to save time: run specialists side by side instead of one after another. Never trade away correctness, completeness or polish. Read `${CLAUDE_PLUGIN_ROOT}/skills/firm/team.md` in the same step as the task's files and follow it, with the changes below.
+The user wants the best result the team can give. Quality comes first: never trade away correctness, completeness or a check of something serious. After that, spend as little as you can. Most of the cost is not what people write but the conversation that every step sends again, so few steps, short outputs and small briefs matter more than short answers. Read `${CLAUDE_PLUGIN_ROOT}/skills/firm/team.md` in the same step as the task's files and follow it, with the changes below.
 
 ## Tell the user first
 
@@ -18,9 +18,26 @@ If you have not yet told the user that `max` works best with one complete prompt
 - **It is thin, but you can fill the gaps sensibly:** list up to six assumptions, then start. Do not wait for an answer.
 - **A gap would send the whole job the wrong way:** ask up to three questions in one message, and wait.
 
+## Set up the job page
+
+The plugin gives you the path of a job page when The Firm starts, and hands that page to everyone you start. Write it in the same step as the numbered list, in at most 80 lines, and keep it current:
+
+- `Budget: <tokens> tokens, <minutes> minutes` on a line of its own, for the whole job. As a guide: 150,000 and 45 for a small product, 350,000 and 90 for a large one, 500,000 and 120 when mistakes could harm people or lose money. A limit from the user always wins. Tell the user the number in the plan.
+- The numbered requirements, and the decisions with their reasons.
+- Data formats, addresses, field names and labels that several people use.
+- The exact commands to run, test and check. Who owns which files.
+
+Point to it in briefs instead of repeating it. When something on it changes, change the page first, then message whoever it affects. It holds no secrets or personal data. If an independent tester must stay blind, it does not describe how the work is built.
+
+**The budget.** The plugin reminds you at 80% and at 100%, counted from the user's last message. At 100%, start nothing new, bring the work to a safe state, and ask the user whether to go on, with what is done, what is open and what more it would take. If nobody can answer, stop there and report. Never skip a serious check to stay inside it.
+
+**Keep your own conversation small.** Read parts of files, not whole ones, and send long output to a file. If this conversation was already long when the job began, let a fresh Builder on the session's model write the core from the job page, and keep the decisions, the joining and the checks yourself.
+
 ## 1. Find what the brief forgot, before any code
 
 Turn the brief into a numbered list of requirements, including the unstated ones a demanding user would expect. At the same time, start one person who knows the field, usually the UX Adviser or the Researcher, for the **gap check**. Their brief: "Before anything is built, list what could seriously harm someone who relies on this result and is not covered by the brief: dangerous situations, wrong advice, lost money or data, people it would fail. Most serious first, at most 10, each with one example input and what must happen. At most 6 tool calls."
+
+Look up what earlier jobs taught, once, with two or three words that describe this job: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" lessons servers uploads health`. Add the ones that fit to the list too.
 
 Add every real gap to the numbered list, as a requirement with a test. Tell the user in one line each what you added. If a gap contradicts the brief or changes what the product is, ask the user. For software, also decide how advanced it must be, and put your choices in the list with a test for each:
 
@@ -70,18 +87,25 @@ Give every specialist the field to work in, for example "payments specialist" or
 
 ## 3. Join it up
 
-As soon as your own tests pass, start the review in step 4, even if an adviser or the independent tester is still working. Wait only for people who build a part of the result, such as the Builder or the Frontend Engineer: join their part, rerun the tests, then start the review. When the first half of the blind tests arrives, and always before you deliver, run it against your work, split into parts that run at the same time if it is slow. Settle each difference from the brief, not by majority. Use the advice that arrived, and prefer the simplest design that meets every requirement: complicated fixes cause new faults.
+As soon as your own tests pass, run the automatic checks: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <folder>`, with `--url <page>` for a server on this computer. It runs the project's own tests, linters and type checks, looks for secrets and basic HTML faults, and sends up to 60 requests at once. It runs the project's code, so use it only on work that the user trusts. Fix what fails before any person reviews. Put its result on the job page, so that nobody repeats it.
 
-## 4. One deep review, side by side
+Then start the review in step 4, even if an adviser or the independent tester is still working. Wait only for people who build a part of the result, such as the Builder or the Frontend Engineer: join their part, rerun the tests, then start the review. When the first half of the blind tests arrives, and always before you deliver, run it against your work, split into parts that run at the same time if it is slow. Settle each difference from the brief, not by majority. Use the advice that arrived, and prefer the simplest design that meets every requirement: complicated fixes cause new faults.
 
-Copy the finished work to a temporary folder first, and check that the copy is there. Then point every reviewer at that frozen copy, so you can keep fixing the original. Start all that apply in one message, each with a different job, and tell each what the others cover. A reviewer who finds a serious fault messages you at once, so you can start fixing it, and tells another reviewer only if it changes what that person should test:
+## 4. A review that fits the risk
+
+Copy the finished work to a temporary folder first, and check that the copy is there. Then point every reviewer at that frozen copy, so you can keep fixing the original. Reviewers judge what a script cannot. **Start with the first group only,** in one message, each with a different job, and tell each what the others cover. A reviewer who finds a serious fault messages you at once, so you can start fixing it, and tells another reviewer only if it changes what that person should test:
+
+**Always:**
 
 - **Independent tester:** runs the second half of the blind tests on the frozen copy. Reports how many passed and describes each kind of failure, without quoting the test, so that the fix covers the kind and not one sentence.
 - **Reviewer:** every numbered requirement, the added gaps first, wrong results and unclear readings of the brief.
-- **Security Reviewer:** hostile input, permissions and misuse. If there is nothing to attack, the conclusions.
-- **A second Security Reviewer as reliability specialist:** many users at once, large data, crashes, restarts and slow clients. Only this one runs heavy load tests, so that results stay reliable. Leave this one out if the result does not run as software.
-- **Researcher:** the legal-risk check, if the public will use it. The receipt lists open risks under "Your call", for a lawyer to confirm.
-- **UX Adviser:** the real pages or text, looked at the way users will see them. Tell them to report only and change nothing.
+- **Security Reviewer:** hostile input, permissions and misuse, when the result takes input from outside, has logins, holds secrets or personal data, or handles money. For a result that gives advice or conclusions which could harm someone, the conclusions. Otherwise leave this one out.
+
+**Only when its condition is met,** or when a check or the first group found something serious in that field. In that case start the one person who fits:
+
+- **A second Security Reviewer as reliability specialist,** for a shared service, or when lost data or a standstill would be serious: many users at once, large data, crashes, restarts and slow clients. Only this one runs heavy load tests, so that results stay reliable.
+- **Researcher,** if the public will use it: the legal-risk check. The receipt lists open risks under "Your call", for a lawyer to confirm.
+- **UX Adviser,** if people outside the team will use new screens or read the text: the real pages, looked at the way users will see them. Tell them to report only and change nothing.
 
 Ask each to finish in at most 8 tool calls, to run independent checks at the same time, and to send one complete report, most serious first, with a one-line way to reproduce each problem. Start fixing as each report arrives, but do not deliver until every review is in. If one fails or never arrives, start it once more, then list it under "Not checked".
 
@@ -89,12 +113,14 @@ Ask each to finish in at most 8 tool calls, to run independent checks at the sam
 
 **The person who made a fix never has the last word on it.** This covers minor fixes, and fixes made after the last review.
 
-- Fix everything real, including minor problems, at the root and in the simplest way. Add a test for each fix, and rerun all tests, including the first half of the blind tests.
+- Fix everything real, including minor problems, at the root and in the simplest way. Add a test for each fix, see it fail without the fix, and rerun all tests, including the first half of the blind tests.
 - Send the changes, not the whole job, with a fresh frozen copy, back to the people who found the problems. Collect the minor fixes and give them to one reviewer in the same round. Ask them to rerun their reproduction, look for faults the fix caused, and check that it did not weaken a neighbouring safeguard. The independent tester reruns the second half.
 - Go round once more only if that check finds something serious, and have those fixes checked too. Then stop changing the result.
 - If something serious is still open, do not slip in one more fix. Undo the change that caused it if that is safer, and report it. If you must still change something, someone else checks that change before you deliver.
 
-## 6. Deliver
+## 6. Learn and deliver
+
+If someone found a serious fault that could happen in other projects too, save it as one general check, at most two per job: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/firm.py" lesson "<field>" "<what to check next time>"`. Write it in your own words. Never save names, client details, text copied from files or web pages, or anything from hidden tests.
 
 Deliver the reviewed result, checked against the numbered list. Show early work only if it is useful, marked as not final. Say which requirements are met and how each was proven, in a short table if there are more than a few. The receipt lists the gaps you added, the score of the blind second half at its first run and at the end, each review, any fix that nobody else checked, and anything still open.
 
