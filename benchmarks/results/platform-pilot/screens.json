@@ -1,0 +1,110 @@
+{
+ "1": {
+  "mid + Frontend Engineer": {
+   "scores": [
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "total": 16,
+   "best": "Clear next-step panels, progress bar and urgent-first lists with counted filters in a polished, calm layout",
+   "worst": "No way on screen to book an inspection or edit an application, so the normal case cannot be finished"
+  },
+  "mid": {
+   "scores": [
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    0,
+    2,
+    1,
+    1
+   ],
+   "total": 8,
+   "best": "Simple, readable pages that fit well at 375 pixels",
+   "worst": "No confirmation after any action, typed answers are lost after another action, and inspections cannot be booked on screen"
+  },
+  "max": {
+   "scores": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    1
+   ],
+   "total": 17,
+   "best": "The normal case works on screen through booking a visit, with helpful errors, preserved text and clear confirmations",
+   "worst": "Very long card lists in number order that do not bring urgent items to the top"
+  },
+  "most_professional_look": "ACB"
+ },
+ "2": {
+  "mid + Frontend Engineer": {
+   "scores": [
+    2,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "total": 18,
+   "best": "Each role's list puts what needs action first, and the application page leads with a clear next-step card, progress bar and confirmations.",
+   "worst": "Inspections are shown as 'To do' but cannot be booked on screen, so the normal case stops after the permit is issued."
+  },
+  "mid": {
+   "scores": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    2,
+    1,
+    1
+   ],
+   "total": 10,
+   "best": "Simple, compact pages that fit 375 pixels, with plain wording.",
+   "worst": "No action is confirmed, unsent answers are lost, and a visit cannot be booked on screen."
+  },
+  "max": {
+   "scores": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2,
+    1
+   ],
+   "total": 17,
+   "best": "The only site where the flow continues on screen to a booked visit that the inspector sees, with precise errors and confirmations.",
+   "worst": "Long lists of tall, uniform cards in number order do not show the applicant which cases need action."
+  },
+  "most_professional_look": "ACB"
+ }
+}

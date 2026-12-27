@@ -1,0 +1,19 @@
+{
+ "task": "permits-platform",
+ "contender": "mid",
+ "run": 1,
+ "passed": 38,
+ "total": 38,
+ "failed": [],
+ "first_s": 650,
+ "final_s": 998,
+ "cost_usd": 3.4,
+ "output_tokens": 97560,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "plugin": "1.2.1 2bd300b41c43",
+ "status": "success",
+ "saw_hidden_tests": false,
+ "passed_before_correction": 36
+}

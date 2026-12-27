@@ -11,6 +11,19 @@ Does The Firm produce better work than Claude Code alone, or than another subage
 | [reconcile](tasks/reconcile/brief/spec.md) | Matching bank payments to an exporter's invoices | Misread amounts, money applied to the wrong invoice | 17 |
 | [queue](tasks/queue/brief/spec.md) | Job queue shared by several workers | The same job done twice, lost work after a crash | 18 |
 
+### Complete platforms
+
+The six projects above are small. These four are complete products with several roles, sign-in, screens, an audit log and recovery after a crash. So far, `mid` and `max` have each built the first one once: see the [pilot](results/platform-pilot/README.md).
+
+| Platform | What it is | Hidden tests |
+|---|---|---|
+| [permits-platform](tasks/permits-platform/brief/spec.md) | Building permits from application to inspection | 38 |
+| [reconcile-platform](tasks/reconcile-platform/brief/spec.md) | Invoices, bank statements, write-offs and month closing | 32 |
+| [queue-platform](tasks/queue-platform/brief/spec.md) | Background jobs for several teams, with schedules and webhooks | 33 |
+| [papertrade-platform](tasks/papertrade-platform/brief/spec.md) | Classroom trading competitions with pretend money | 31 |
+
+Every numbered rule has at least one test. A reference solution passes all tests, and the tests notice when single rules are broken on purpose: `python3 benchmarks/tasks/_platform/check.py permits-platform --broken`. The tests need Google Chrome. Each build may take up to 2 hours and $60, the same for every contender. Screens also get a [separate score](tasks/_platform/screens.md).
+
 ## Results
 
 [Levels in version 1.2](results/levels-1.2/README.md) compares `base`, `mid` and `max` with Claude Code alone on four projects.
@@ -32,6 +45,8 @@ You need Claude Code, Python 3.12 and, for grading `microgrid`, `scipy`. This sp
 ```bash
 python3 benchmarks/run.py --out /tmp/firm-bench permits:plain permits:firm
 ```
+
+By default the plugin in this copy of the repository is tested. `--plugin DIR` tests another one, and each result records its version and a fingerprint of its files.
 
 The levels are `permits:base`, `permits:mid` and `permits:max`. For Claude Code on Sonnet, add `--model claude-sonnet-5-6` and use `permits:plain`. To attack a finished server:
 

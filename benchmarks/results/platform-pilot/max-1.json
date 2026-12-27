@@ -1,0 +1,24 @@
+{
+ "task": "permits-platform",
+ "contender": "max",
+ "run": 1,
+ "passed": 38,
+ "total": 38,
+ "failed": [],
+ "first_s": 761,
+ "final_s": 1456,
+ "cost_usd": 10.87,
+ "output_tokens": 281324,
+ "helpers": [
+  "the-firm:firm-builder",
+  "the-firm:firm-ux",
+  "the-firm:firm-reviewer",
+  "the-firm:firm-security",
+  "the-firm:firm-security",
+  "the-firm:firm-ux"
+ ],
+ "plugin": "1.2.1 2bd300b41c43",
+ "status": "success",
+ "saw_hidden_tests": false,
+ "passed_before_correction": 36
+}

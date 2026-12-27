@@ -1,0 +1,122 @@
+[
+ [
+  "partial import kept",
+  "        if wrong: raise Err(400, \"nothing was imported\", rows=wrong)",
+  "        if wrong and not good: raise Err(400, \"nothing was imported\", rows=wrong)",
+  [
+   "test_R02_all_or_nothing"
+  ]
+ ],
+ [
+  "closing balance unchecked",
+  "!= bal[\"CLBD\"]: bad(",
+  "!= bal[\"CLBD\"] and False: bad(",
+  [
+   "test_R04_wrong_statements"
+  ]
+ ],
+ [
+  "missing statement unnoticed",
+  "if last and last[0] != bal[\"OPBD\"]",
+  "if False and last[0] != bal[\"OPBD\"]",
+  [
+   "test_R04_wrong_statements"
+  ]
+ ],
+ [
+  "doctype allowed",
+  "if \"<!DOCTYPE\" in words.upper() or \"<!ENTITY\" in words.upper():",
+  "if False:",
+  [
+   "test_R04_wrong_statements"
+  ]
+ ],
+ [
+  "letters after a number",
+  "(\\d+)(?![A-Za-z0-9])\"",
+  "(\\d+)\"",
+  [
+   "test_R07_numbers_in_text"
+  ]
+ ],
+ [
+  "ambiguous amount suggested",
+  "if len(same) == 1:",
+  "if same:",
+  [
+   "test_R07_same_amount"
+  ]
+ ],
+ [
+  "over-allocation of an invoice",
+  "if any(a > s.free(i) for i, a in todo.values())",
+  "if any(a > i['amount'] for i, a in todo.values())",
+  [
+   "test_R08_two_clerks_at_once"
+  ]
+ ],
+ [
+  "limit not added up",
+  "AND decided_by IS NULL\", i[\"id\"]) + a <= 2500",
+  "AND decided_by IS NULL\", i[\"id\"]) * 0 + a <= 2500",
+  [
+   "test_R09_small_and_large_write_offs"
+  ]
+ ],
+ [
+  "own approval",
+  "if w[\"requested_by\"] == r.user[\"email\"]",
+  "if False",
+  [
+   "test_R09_nobody_approves_their_own"
+  ]
+ ],
+ [
+  "pending amount not held",
+  "- i[\"off\"] - i[\"pending\"]\n",
+  "- i[\"off\"]\n",
+  [
+   "test_R09_small_and_large_write_offs"
+  ]
+ ],
+ [
+  "closed month open to undo",
+  "why = reason(r.body); s.closed(s.entry(a[\"entry\"])[\"date\"])",
+  "why = reason(r.body)",
+  [
+   "test_R11_closing"
+  ]
+ ],
+ [
+  "same manager reopens",
+  "old[\"closed_by\"] == r.user[\"email\"]: raise",
+  "False: raise",
+  [
+   "test_R11_closing"
+  ]
+ ],
+ [
+  "aging off by one day",
+  "\"current\" if n <= 0 else",
+  "\"current\" if n < 0 else",
+  [
+   "test_R12_aging"
+  ]
+ ],
+ [
+  "formula in export",
+  "(\"'\" + v if v[:1] in \"=+-@\" and v else v)",
+  "v",
+  [
+   "test_R14_export"
+  ]
+ ],
+ [
+  "audit entry missing",
+  "s.audit(r.user, \"customer\", i); ",
+  "",
+  [
+   "test_C07_audit_log"
+  ]
+ ]
+]

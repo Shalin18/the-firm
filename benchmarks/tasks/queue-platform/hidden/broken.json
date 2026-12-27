@@ -1,0 +1,138 @@
+[
+ [
+  "team not checked",
+  "\"SELECT * FROM jobs WHERE id=? AND team=?\", id, r.user[\"team\"]",
+  "\"SELECT * FROM jobs WHERE id=? AND ?=?\", id, 1, 1",
+  [
+   "test_Q03_teams_are_separate"
+  ]
+ ],
+ [
+  "other body accepted",
+  "if old[\"body\"] != same:",
+  "if False:",
+  [
+   "test_Q05_repeated_requests"
+  ]
+ ],
+ [
+  "key kept too long",
+  "now - 86400)",
+  "now - 99999)",
+  [
+   "test_Q05_repeated_requests"
+  ]
+ ],
+ [
+  "limit off by one",
+  "if len(recent) >= n:",
+  "if len(recent) > n - 0 * 1 or len(recent) == n + 1:",
+  [
+   "test_Q06_submit_limit"
+  ]
+ ],
+ [
+  "priority ignored",
+  "ORDER BY priority DESC,id",
+  "ORDER BY id",
+  [
+   "test_Q07_order"
+  ]
+ ],
+ [
+  "max_running ignored",
+  "[0] >= q[\"max_running\"]",
+  "[0] >= 9999",
+  [
+   "test_Q07_no_attempt_twice"
+  ]
+ ],
+ [
+  "old worker accepted",
+  "or b[\"token\"] != j[\"token\"]",
+  "or False",
+  [
+   "test_Q08_tokens"
+  ]
+ ],
+ [
+  "lost answer not repeated",
+  "if j[\"status\"] == \"done\" and j[\"token\"] == b[\"token\"]",
+  "if False",
+  [
+   "test_Q08_tokens"
+  ]
+ ],
+ [
+  "wait not capped",
+  "min(3600, 10",
+  "min(99999, 10",
+  [
+   "test_Q09_waiting_doubles"
+  ]
+ ],
+ [
+  "lease ends late",
+  "status='running' AND lease<=?",
+  "status='running' AND lease<?",
+  [
+   "test_Q08_tokens"
+  ]
+ ],
+ [
+  "dependants left waiting",
+  "for d in s.below(j[\"id\"]):",
+  "for d in []:",
+  [
+   "test_Q10_dependants_are_cancelled"
+  ]
+ ],
+ [
+  "redrive frees too much",
+  "if ok(d)]:",
+  "]:",
+  [
+   "test_Q11_run_again"
+  ]
+ ],
+ [
+  "missed times all run",
+  "last = c[\"next\"] + (now - c[\"next\"]) // c[\"every\"] * c[\"every\"]",
+  "last = c[\"next\"]",
+  [
+   "test_Q13_schedules"
+  ]
+ ],
+ [
+  "host not checked",
+  "p.hostname not in s.get(\"hosts\")",
+  "False",
+  [
+   "test_Q14_signed_messages"
+  ]
+ ],
+ [
+  "wrong signature",
+  "f\"{t}.{e['body']}\".encode()",
+  "e['body'].encode()",
+  [
+   "test_Q14_signed_messages"
+  ]
+ ],
+ [
+  "redirect counts as success",
+  "200 <= c.getresponse().status < 300",
+  "200 <= c.getresponse().status < 400",
+  [
+   "test_Q14_tries_again"
+  ]
+ ],
+ [
+  "one try too many",
+  "\"given up\" if n >= 5 else",
+  "\"given up\" if n >= 6 else",
+  [
+   "test_Q14_tries_again"
+  ]
+ ]
+]

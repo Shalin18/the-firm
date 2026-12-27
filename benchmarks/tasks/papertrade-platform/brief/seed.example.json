@@ -1,0 +1,8 @@
+{"users": [
+  {"email": "tina@example.test", "password": "pass-tina-2026", "name": "Tina Moss", "role": "teacher"},
+  {"email": "theo@example.test", "password": "pass-theo-2026", "name": "Theo Lang", "role": "teacher"},
+  {"email": "ana@example.test", "password": "pass-ana-2026", "name": "Ana", "role": "student"},
+  {"email": "ben@example.test", "password": "pass-ben-2026", "name": "Ben", "role": "student"},
+  {"email": "cai@example.test", "password": "pass-cai-2026", "name": "Cai", "role": "student"},
+  {"email": "fred@example.test", "password": "pass-fred-2026", "name": "Price feed", "role": "feed"},
+  {"email": "ada@example.test", "password": "pass-ada-2026", "name": "Ada Iyer", "role": "admin"}]}

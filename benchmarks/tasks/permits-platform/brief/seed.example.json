@@ -1,0 +1,11 @@
+{"weekend": ["Fri", "Sat"],
+ "holidays": ["2026-12-20"],
+ "fees": {"base": {"residential": "150.00", "commercial": "400.00", "industrial": "650.00"}, "per_sqm": "1.25"},
+ "users": [
+  {"email": "amal@example.test", "password": "pass-amal-2026", "name": "Amal Builders", "role": "applicant"},
+  {"email": "zoe@example.test", "password": "pass-zoe-2026", "name": "Zoe Reyes", "role": "officer", "department": "zoning"},
+  {"email": "sam@example.test", "password": "pass-sam-2026", "name": "Sam Mwangi", "role": "officer", "department": "structural"},
+  {"email": "fay@example.test", "password": "pass-fay-2026", "name": "Fay Novak", "role": "officer", "department": "fire"},
+  {"email": "ivy@example.test", "password": "pass-ivy-2026", "name": "Ivy Ola", "role": "inspector"},
+  {"email": "dan@example.test", "password": "pass-dan-2026", "name": "Dan Hale", "role": "director"},
+  {"email": "ada@example.test", "password": "pass-ada-2026", "name": "Ada Iyer", "role": "admin"}]}
