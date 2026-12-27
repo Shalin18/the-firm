@@ -17,4 +17,12 @@
 .motion [data-scenes] > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
 .motion [data-scenes] > .is-active { opacity: 1; visibility: visible; transition: opacity .35s .1s; }
 
+.is-sideways { overflow: clip; }
+.is-sideways > [data-track] { position: sticky; top: 0; display: flex; width: max-content; height: 100vh; will-change: transform; }
+
+[data-ribbon] { overflow: hidden; white-space: nowrap; }
+[data-ribbon] > * { display: inline-block; transform: translateX(var(--ribbon, 0px)); }
+[data-slides] { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+[data-slides] > * { flex: none; scroll-snap-align: start; }
+
 @media print { .motion [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; } }

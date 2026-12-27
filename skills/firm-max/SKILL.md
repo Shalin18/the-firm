@@ -13,6 +13,7 @@ The user wants the best result the team can give. Spend tokens freely to save ti
 
 If you have not yet told the user that `max` works best with one complete prompt that names every feature, option, limit and rule, such as a product requirements document (PRD), write that now, in one or two sentences, before any tool call. Then read the brief, including any file it points to, and judge it before you build or start anyone.
 
+- **It has screens but names no look:** ask which style the user prefers, as `${CLAUDE_PLUGIN_ROOT}/skills/firm/styles.md` describes. The gap check and all work without screens go on while you wait.
 - **The brief is complete:** start at once.
 - **It is thin, but you can fill the gaps sensibly:** list up to six assumptions, then start. Do not wait for an answer.
 - **A gap would send the whole job the wrong way:** ask up to three questions in one message, and wait.

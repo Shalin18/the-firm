@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five styles to choose from</title>
+<link rel="stylesheet" href="scroll.css">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 52px; }
+  body { margin: 0; color: #16181a; background: #fff; font: 17px/1.6 "Avenir Next", "Segoe UI", system-ui, sans-serif; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  h2, h3, p, ul, ol, figure { margin: 0; padding: 0; } ul, ol { list-style: none; } a { color: inherit; } svg { display: block; }
+  :focus-visible { outline: 3px solid #e09a00; outline-offset: 3px; }
+  .wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .pick { position: sticky; z-index: 9; top: 0; background: #16181a; color: #fff; font-size: 14px; }
+  .pick .wrap { display: flex; gap: 4px; align-items: center; height: 52px; overflow-x: auto; white-space: nowrap; } .pick b { margin-right: auto; padding-right: 20px; }
+  .pick a { padding: 10px 12px; text-decoration: none; } .pick a:hover { background: #33383c; }
+  .tag { position: relative; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+
+  .grid { position: relative; display: grid; align-content: center; gap: 36px; min-height: 100vh; padding: 72px 0; overflow: hidden; color: #fff; text-align: center; --room-base: #1c2f6b; --room-line: #eef2ff; background: var(--room-base); }
+  .grid > :not(canvas) { position: relative; } .grid h2 { margin: 14px 0; font: 400 clamp(38px, 5.4vw, 68px)/1.06 var(--serif); letter-spacing: -.02em; }
+  .panel { max-width: 720px; padding: 20px 24px; background: #fff; color: #16181a; text-align: left; } .panel li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #dcdfe6; }
+
+  .editorial { padding: 110px 0 0; background: #f4f6f5; } .editorial h2 { margin: 20px 0 48px; font: 800 clamp(38px, 6vw, 78px)/1 "Archivo", "Helvetica Neue", Arial, sans-serif; letter-spacing: -.035em; } .editorial em { color: #2c5c86; font-style: normal; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px; margin: 48px 0 88px; } .cols > * { padding-top: 16px; border-top: 1px solid #16181a; } .cols strong { display: block; font-size: 32px; letter-spacing: -.03em; color: #2c5c86; }
+  .land { height: 58vh; background: #1d2a33; } .land svg { width: 100%; height: 100%; }
+
+  .cinema { background: #0b0a09; color: #f5f0e8; } .cinema .full { position: relative; display: grid; align-items: end; min-height: 100vh; overflow: hidden; } .cinema .full > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cinema .wrap { position: relative; padding-top: 80px; padding-bottom: 80px; } .cinema h2 { margin: 16px 0 20px; font: 200 clamp(36px, 5vw, 62px)/1.05 "Helvetica Neue", "Segoe UI Light", Arial, sans-serif; letter-spacing: -.01em; text-transform: uppercase; } .cinema i { font: italic 400 1.02em/1.05 var(--serif); }
+  .cinema p:not(.tag) { max-width: 30em; } .line { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; padding: 8px 0; text-decoration: none; } .line::before { content: ""; width: 44px; height: 1px; background: currentColor; transition: width .4s; } .line:hover::before { width: 72px; }
+  .mosaic { display: grid; grid-template: 200px 200px / 1fr 2fr 1fr; gap: 8px; } .mosaic > * { background: #1d1a17; overflow: hidden; } .mosaic svg { width: 100%; height: 100%; } .mosaic > :nth-child(2) { grid-row: span 2; }
+
+  .gallery { background: #ecebe8; --hot: #d8432f; } .gallery h2 { color: var(--hot); font: 400 clamp(64px, 15vh, 170px)/.88 "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif; text-transform: uppercase; letter-spacing: -.01em; }
+  .room { display: grid; align-content: center; gap: 18px; padding: 72px 24px; } .room h3 { font: 400 46px/1 "Impact", "Arial Narrow Bold", sans-serif; } .room p { max-width: 24em; }
+  .is-sideways .room { width: 46vw; padding: 52px 5vw 0; border-right: 1px solid #cfcdc7; } .is-sideways .room:first-child { width: 78vw; } .is-sideways .room:last-child { width: 62vw; border: 0; }
+  .gallery:not(.is-sideways) .room { max-width: 720px; margin: 0 auto; }
+  .frame { padding: 14px; background: #fff; border: 1px solid #bdbab3; } .frame svg { width: 100%; height: auto; } .mark { width: 110px; }
+
+  .hand { position: relative; padding: 0 0 100px; overflow: clip; background: #f3ead7; color: #3a1d14; font-family: "Rockwell", "Roboto Slab", Georgia, serif; } .hand h2 { font: 400 clamp(42px, 6vw, 76px)/1.05 "Rockwell", "Roboto Slab", Georgia, serif; letter-spacing: -.03em; }
+  .open { position: relative; display: grid; align-content: center; justify-items: center; gap: 14px; min-height: 92vh; text-align: center; } .open > :not(.bit) { position: relative; z-index: 1; } .script { color: #b3261e; font: 400 44px/1.1 "Bradley Hand", "Segoe Script", "Comic Sans MS", cursive; } .bit { position: absolute; }
+  .ribbon { padding: 14px 0; border-block: 1px solid #3a1d14; font-size: 44px; line-height: 1.3; } .ribbon span { padding-right: 36px; }
+  .patch { position: relative; margin-top: 90px; padding: 64px 0 56px; text-align: center; } .patch > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .patch > :not(svg) { position: relative; }
+  .patch [data-slides] { max-width: 840px; margin: 24px auto; } .patch li { width: 280px; padding: 8px; } .patch li svg { width: 130px; margin: 0 auto 10px; }
+  .round { min-width: 48px; height: 48px; padding: 0 20px; border: 1px solid #3a1d14; border-radius: 24px; background: #fffaf0; color: inherit; font: inherit; cursor: pointer; } .round:disabled { opacity: .4; cursor: default; }
+  @media (max-width: 800px) { .mosaic { grid-template: 150px 240px 150px / 1fr 1fr; } .mosaic > :nth-child(2) { grid-row: 2; grid-column: span 2; } .bit { scale: .55; } .bit:nth-of-type(n+3) { bottom: 2% !important; } .gallery h2 { font-size: 74px; } .patch li { width: 230px; } }
+</style>
+<nav class="pick" aria-label="Styles"><div class="wrap"><b>Which look do you prefer?</b><a href="#grid">Grid</a><a href="#editorial">Editorial</a><a href="#cinematic">Cinematic</a><a href="#gallery">Gallery</a><a href="#handmade">Handmade</a></div></nav>
+<main>
+<section class="grid" id="grid"><canvas data-room aria-hidden="true"></canvas>
+  <div class="wrap"><p class="tag">1. Grid: software, data, finance</p><h2 data-reveal="lines">Every invoice, matched before lunch</h2><p>Precise and technical. The real product is on the first screen.</p></div>
+  <div class="wrap"><div class="panel" style="margin:auto"><ul><li>Harbour Supplies<span class="tag">matched</span></li><li>Mill Lane Studio<span class="tag">2 possible matches</span></li><li>Orchard Transport<span class="tag">waiting for payment</span></li></ul></div></div></section>
+
+<section class="editorial" id="editorial"><div class="wrap"><p class="tag">2. Editorial: industry, research, public services</p>
+  <h2 data-reveal="lines">Half the heat leaves through the roof. <em>We measure where.</em></h2>
+  <svg viewBox="0 0 1000 200" role="img" aria-label="Example chart: heat loss falls over ten weeks"><path d="M0 199H1000M0 100H1000M0 1H1000" stroke="#c6cdd1"/><g data-reveal="draw" fill="none" stroke="#2c5c86" stroke-width="4"><path d="M0 14L110 26 220 20 330 62 440 88 550 84 660 128 770 150 880 158 1000 176"/></g></svg>
+  <div class="cols" data-stagger><div data-reveal><strong data-count>42%</strong>less heat lost. Example data.</div><div data-reveal><strong data-count>1,150</strong>roofs measured. Example data.</div><div data-reveal><strong data-count>3 days</strong>from visit to report. Example data.</div></div></div>
+  <div class="land" data-drift><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#3a4e5b" d="M0 0H1200V500H0z"/><circle cx="880" cy="150" r="54" fill="#e8d9b8"/><path fill="#2b3d49" d="M0 330L170 190 300 280 470 120 640 290 800 200 1000 320 1200 210V500H0z"/><path fill="#1d2a33" d="M0 420L120 350V310h90v40l110 60 90-90 100 90 90-60V310h110v50l140 70 160-60 190 60V500H0z"/></svg></div></section>
+
+<section class="cinema" id="cinematic"><div class="full">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="g1" cx=".68" cy=".4" r=".62"><stop stop-color="#8a5b34"/><stop offset=".55" stop-color="#2e1d12"/><stop offset="1" stop-color="#0b0a09"/></radialGradient><linearGradient id="g2"><stop stop-color="#2a1a10"/><stop offset=".32" stop-color="#e9c79c"/><stop offset=".52" stop-color="#a86f3f"/><stop offset="1" stop-color="#1c110a"/></linearGradient></defs>
+  <path fill="url(#g1)" d="M0 0H1440V900H0z"/><path fill="#0b0a09" opacity=".55" d="M0 760H1440V900H0z"/><ellipse cx="985" cy="772" rx="230" ry="20" opacity=".6"/><path fill="url(#g2)" d="M940 190h90c-6 70 0 110 50 180 70 96 90 190 40 300-22 48-60 100-92 104h-86c-32-4-70-56-92-104-50-110-30-204 40-300 50-70 56-110 50-180z"/><ellipse cx="985" cy="190" rx="45" ry="9" fill="#1c110a"/></svg>
+  <div class="wrap"><p class="tag">3. Cinematic: luxury, travel, one beautiful product</p><h2><span data-reveal="lines">Turned by hand,</span><br><i data-reveal="lines">fired for nine days</i></h2><p data-reveal="lines">One picture fills the screen and the words stay few.</p><a class="line" href="#cinematic">See the collection</a></div></div>
+  <div class="wrap mosaic" data-stagger><figure data-reveal><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="url(#g1)" d="M0 0h200v200H0z"/><circle cx="100" cy="100" r="52" fill="url(#g2)"/></svg></figure><figure data-reveal><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#cdbca4" d="M0 0h400v400H0z"/><path fill="url(#g2)" d="M110 170h180c0 90-30 150-90 150s-90-60-90-150z"/><ellipse cx="200" cy="170" rx="90" ry="20" fill="#2a1a10"/></svg></figure><figure data-reveal><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#e4d8c6" d="M0 0h200v200H0z"/><path fill="none" stroke="#6b4526" stroke-width="3" d="M40 150q60-110 120 0M55 150q45-80 90 0M70 150q30-50 60 0"/></svg></figure><figure data-reveal><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#6b4526" d="M0 0h200v200H0z"/><path stroke="#e9c79c" stroke-width="2" d="M0 60h200M0 90h200M0 120h200M0 150h200"/></svg></figure><figure data-reveal><svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="url(#g1)" d="M0 0h200v200H0z"/><path fill="url(#g2)" d="M80 40h40v50l24 80H56l24-80z"/></svg></figure></div><div style="height:100px"></div></section>
+
+<section class="gallery" id="gallery" data-sideways><div data-track>
+  <div class="room"><p class="tag">4. Gallery: studios, portfolios, events</p><h2>Posters for loud ideas</h2><p>Keep scrolling. The page moves sideways, like a walk through rooms.</p>
+    <svg class="mark" viewBox="0 0 110 60" fill="none" stroke="#16181a" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 45C25 5 60 5 98 30M98 30L80 32M98 30L90 13"/></svg></div>
+  <div class="room"><p class="tag">01</p><h3>Night Market</h3><div class="frame"><svg viewBox="0 0 400 260" aria-hidden="true"><path fill="#1f2350" d="M0 0h400v260H0z"/><circle cx="110" cy="110" r="70" fill="#f2b632"/><path fill="#d8432f" d="M180 260V90h60v170zM255 260V130h50v130zM320 260V60h50v200z"/></svg></div><p>A poster for a street food evening.</p></div>
+  <div class="room"><p class="tag">02</p><h3>Slow Radio</h3><div class="frame"><svg viewBox="0 0 400 260" aria-hidden="true"><path fill="#f2b632" d="M0 0h400v260H0z"/><g fill="none" stroke="#16181a" stroke-width="9"><circle cx="200" cy="130" r="30"/><circle cx="200" cy="130" r="62"/><circle cx="200" cy="130" r="94"/></g></svg></div><p>A programme that plays one record a night.</p></div>
+  <div class="room"><h2>Your turn</h2><p>The panels stack on phones, so nobody gets lost.</p><p><a href="#gallery">Back to the first room</a></p></div></div></section>
+
+<section class="hand" id="handmade">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-15%" width="110%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".008 .05" numOctaves="4" seed="4"/><feDisplacementMap in="SourceGraphic" scale="46"/></filter>
+    <symbol id="tomato" viewBox="0 0 100 100"><circle cx="50" cy="54" r="42" fill="#cf3a24"/><path fill="none" stroke="#e8705a" stroke-width="6" stroke-linecap="round" d="M22 44q6-16 20-20"/><path fill="#4d7a35" d="M50 20l8-14 2 13 16-3-11 11 9 9-15-3-9 11-7-12-16 3 10-10-9-9z"/></symbol>
+    <symbol id="plum" viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="41" fill="#4b3566"/><path fill="none" stroke="#7d64a0" stroke-width="5" stroke-linecap="round" d="M30 44q4-14 14-18"/><path stroke="#6b4526" stroke-width="5" d="M50 14l6-12"/></symbol>
+    <symbol id="jar" viewBox="0 0 130 170"><rect x="22" y="6" width="86" height="24" rx="5" fill="#3a1d14"/><rect x="10" y="30" width="110" height="134" rx="22" fill="currentColor"/><rect x="10" y="66" width="110" height="60" fill="#fffaf0"/><path stroke="#3a1d14" stroke-width="3" d="M34 88h62M46 102h38"/></symbol></svg>
+  <div class="open"><svg class="bit" data-float=".25" style="left:9%;top:20%" width="150" height="150" aria-hidden="true"><use href="#tomato"/></svg><svg class="bit" data-float="-.3" style="right:11%;top:16%" width="110" height="110" aria-hidden="true"><use href="#plum"/></svg><svg class="bit" data-float=".5" style="right:17%;bottom:13%" width="170" height="170" aria-hidden="true"><use href="#tomato"/></svg><svg class="bit" data-float="-.15" style="left:17%;bottom:12%" width="90" height="90" aria-hidden="true"><use href="#plum"/></svg>
+    <p class="tag">5. Handmade: food, crafts, family brands</p><h2 data-reveal="lines">Aunt Vera's Pantry</h2><p class="script" data-reveal>made on Sundays</p><p>Plum jam, tomato relish and little else.</p></div>
+  <div class="ribbon" data-ribbon><span>Picked in the morning, in the jar by night &#8226;</span></div>
+  <div class="wrap patch" data-slider><svg preserveAspectRatio="none" viewBox="0 0 1000 500" aria-hidden="true"><rect x="30" y="35" width="940" height="430" rx="30" fill="#eeb68b" filter="url(#rough)"/></svg><h2 style="font-size:46px">Relish and jam</h2>
+    <ul data-slides tabindex="0" aria-label="Products"><li><svg viewBox="0 0 130 170" style="color:#cf3a24" aria-hidden="true"><use href="#jar"/></svg>Tomato relish</li><li><svg viewBox="0 0 130 170" style="color:#4b3566" aria-hidden="true"><use href="#jar"/></svg>Plum jam</li><li><svg viewBox="0 0 130 170" style="color:#d58b1c" aria-hidden="true"><use href="#jar"/></svg>Apricot jam</li><li><svg viewBox="0 0 130 170" style="color:#5d7f38" aria-hidden="true"><use href="#jar"/></svg>Green tomato chutney</li></ul>
+    <button class="round" data-back hidden aria-label="Previous products">&larr;</button> <button class="round" data-next hidden aria-label="More products">&rarr;</button></div></section>
+</main>
+<script src="room.js" defer></script><script src="scroll.js" defer></script>
+</html>

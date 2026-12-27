@@ -28,13 +28,19 @@ Chooses a look that fits the product and its users, builds the screens, then che
 
 These are examples, not limits.
 
-## The room background
+## Styles
 
-Most new products get a quiet animated background: two walls and a floor in a fine grid, in the product's own color. It stands still for people who prefer less motion. Open [the example](../../../skills/firm/assets/room-example.html) in a browser to see it, or say "without the room background" to leave it out.
+If your request does not name a look, you are asked once which style you prefer. They can be mixed.
 
-## Scrolling effects
+| Style | Feels | Suits |
+|---|---|---|
+| Grid | Precise, technical | Software, data, finance |
+| Editorial | Serious, factual | Industry, research, public services |
+| Cinematic | Calm, expensive | Luxury, travel, one product with excellent pictures |
+| Gallery | Bold, playful | Studios, portfolios, events |
+| Handmade | Warm, personal | Food, crafts, family brands |
 
-Websites can unfold as people scroll: headlines arrive line by line, charts draw themselves, numbers count up and a pinned panel follows the text. Open [the example website](../../../skills/firm/assets/website-example.html) in a browser to see it. Everything stays readable without scripts and for people who prefer less motion.
+Open [the five styles](../../../skills/firm/assets/styles.html) or [a complete example website](../../../skills/firm/assets/website-example.html) in a browser to see them. The effects stand still for people who prefer less motion.
 
 ## How to ask
 
