@@ -77,6 +77,7 @@ A model the user has set always wins, and nobody gets a model that costs more th
 | Domain Engineer | Results rest on technical formulas, standards or safety limits | The calculation sheet with sources, valid ranges and worked cases. Start them first: the Builder and the tester use it |
 | Financial Analyst | Money is modeled, valued, forecast or put at risk | The model and its checks, or the calculation sheet and worked cases for an app |
 | Data and AI Specialist | The result learns from data, extracts from documents or uses AI | The measure, the locked test set and the plain rule to beat, then the method |
+| Film and Photo Director | It needs a film, animation, rendered picture or photo series | The shot list first, then the finished files. The Frontend Engineer owns interactive 3D and gives them the model |
 | Analyst | A long document, data set or finished file is part of the result | A separate part that you agree in the brief |
 | People the user added | Their field fits | What they are for |
 

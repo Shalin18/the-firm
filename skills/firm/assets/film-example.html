@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example: a short film from a 3D model</title>
+<!-- Record it: node record.mjs film-example.html film.mp4 --size 1280x720 --blur 8
+     This example loads three.js from a public server. In a project, keep a copy beside the page. -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.177.0/build/three.module.min.js" } }</script>
+<style>
+  body { margin: 0; background: #14181b; color: #fff; font: 15px/1.5 system-ui, sans-serif; }
+  .screen { position: relative; aspect-ratio: 16 / 9; max-height: calc(100vh - 76px); margin: auto; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bar { display: flex; gap: 12px; align-items: center; padding: 16px; } input { flex: 1; } button { min-height: 44px; padding: 0 18px; border: 1px solid #fff; border-radius: 3px; background: none; color: inherit; font: inherit; cursor: pointer; } :focus-visible { outline: 3px solid #7ab8ff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="screen"><canvas id="scene" role="img" aria-label="Short film of an invented plant: the whole site, a move past the column, and a pump"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+<div class="bar"><button id="play">Play</button><input id="time" type="range" min="0" value="0" step="0.01" aria-label="Time"></div>
+<script type="module">
+import * as THREE from "three";
+import { parts, Model, stage } from "./models.js";
+import { film, orbit } from "./film.js";
+
+const p = parts(THREE), m = new Model(THREE), canvas = document.querySelector("#scene"), over = document.querySelector("#over");
+const paint = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
+const looks = { paint: paint("#e6e9eb", .2, .45), steel: paint("#77818b", .7, .4), deck: paint("#9aa2ab", .5, .6), gas: paint("#e0ad1c", .2, .5), water: paint("#c8453a", .2, .5), process: paint("#9aa3ab", .6, .35) };
+const put = (made) => m.put(made, { body: "paint" });
+put(p.vessel({ x: 5.5, y: 14, z: 1.9, length: 5, radius: 1.1 })); put(p.vessel({ x: 5.5, y: 10, z: 1.9, length: 5, radius: 1.1 }));
+put(p.column({ x: 21, y: 13, height: 14, radius: 1 })); put(p.pump({ x: 12, y: 7, length: 2, width: .9 })); put(p.pump({ x: 16, y: 7, length: 2, width: .9 }));
+put(p.frame({ x0: 11, y0: 10, z0: 0, x1: 18, y1: 15, z1: 7, levels: [3.4, 6.9] }));
+put(p.rack({ x: 14, y: 3.2, length: 26, width: 2.4, levels: [3, 4.4], runs: [[0, -.6, .14, "process"], [0, 0, .1, "gas"], [0, .6, .16, "process"], [1, -.7, .09, "water"], [1, -.1, .12, "gas"], [1, .5, .17, "process"]].map(([level, across, radius, material]) => ({ level, across, radius, material })) }));
+const view = stage(THREE, canvas, { extent: { x0: 0, y0: 0, x1: 28, y1: 18 }, back: 0xd9d3c8, shadow: .5 });
+view.scene.add(m.build(looks)); view.scene.fog = new THREE.Fog(0xd9d3c8, 40, 110); view.gl.toneMapping = THREE.NeutralToneMapping;
+// Late afternoon: one warm, low sun from the side as the main light, and little fill, so that round things look round.
+view.scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = .55; o.color.set(0xdfe9f5); o.groundColor.set(0x8a7f70); } if (o.isDirectionalLight) { o.intensity = 3.4; o.color.set(0xffe2bd); o.position.set(o.target.position.x - 34, 24, o.target.position.z + 16); } });
+view.scene.environmentIntensity = .4;
+
+const cut = film([
+  { name: "Whole site", seconds: 4, lens: 40, keys: [{ from: [-13, -21, 8], look: [13.5, 8, 4.6] }, { from: [-5, -23, 5.5], look: [14.5, 8, 5.2] }], title: "Compressor area", note: "Invented example" },
+  { name: "Column", seconds: 4, lens: 42, keys: orbit({ around: [18, 13, 7], radius: 32, height: 2.4, start: 292, end: 262, rise: 5 }) },
+  { name: "Pump", seconds: 4, lens: 70, keys: [{ from: [7.6, .9, 1.7], look: [12.4, 7, .7] }, { from: [9.4, .7, 1.4], look: [12.2, 7, .7] }], title: "Feed pump" },
+]);
+console.table(cut.faults());
+const draw = (t) => { cut.aim(view.camera, t); view.gl.render(view.scene, view.camera); };
+const size = (w, h) => { view.gl.setPixelRatio(1); view.gl.setSize(w, h, false); view.camera.aspect = w / h; };
+window.film = { duration: cut.duration, canvas, draw, size, overlay: cut.overlay, faults: cut.faults };
+
+// Watching it in the page. Recording does not use this.
+const bar = document.querySelector("#time"), button = document.querySelector("#play"); let t = 1.5, last = 0, playing = false;
+bar.max = cut.duration;
+function show() { const w = canvas.clientWidth, h = canvas.clientHeight; size(w, h); draw(t); over.width = w; over.height = h; cut.overlay(over.getContext("2d"), w, h, t); bar.value = t; }
+function tick(now) { if (!playing) return; t += Math.min(.1, (now - last) / 1000); last = now; if (t >= cut.duration) { t = cut.duration; playing = false; button.textContent = "Play"; } show(); if (playing) requestAnimationFrame(tick); }
+button.onclick = () => { playing = !playing; if (playing && t >= cut.duration) t = 0; button.textContent = playing ? "Pause" : "Play"; last = performance.now(); requestAnimationFrame(tick); };
+bar.oninput = () => { t = Number(bar.value); show(); }; new ResizeObserver(() => requestAnimationFrame(show)).observe(canvas); show();
+</script>
+</body>
+</html>

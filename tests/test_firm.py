@@ -1,6 +1,7 @@
 """Run with: python3 -m unittest discover -s tests"""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -660,10 +661,19 @@ class Job(unittest.TestCase):
         self.assertNotIn("http", repo_file("skills", "firm", "assets", "models.js"))     # the parts load nothing from outside
 
     def test_guides_reach_the_people_who_need_them(self):
-        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"]}.items():
+        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"], "film.md": ["film", "frontend", "marketing", "ux", "researcher", "reviewer"]}.items():
             self.assertGreater(len(repo_file("skills", "firm", guide)), 1000)
             for who in people:
                 self.assertIn("skills/firm/" + guide, repo_file("agents", f"firm-{who}.md"), who)
+
+    def test_film_kit(self):
+        for file in ("film.js", "record.mjs", "film-example.html"):
+            self.assertIn(file, repo_file("skills", "firm", "film.md"))
+        node = shutil.which("node")
+        if not node or int(subprocess.run([node, "--version"], capture_output=True, text=True).stdout.lstrip("v").split(".")[0]) < 22:
+            self.skipTest("The film kit needs Node 22")
+        done = subprocess.run([node, "--test", os.path.join(ROOT, "tests", "film_test.mjs")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:])
 
     def test_everyone_on_the_team_is_complete(self):
         names = [nickname for _, nickname in team.ROLES.values()]

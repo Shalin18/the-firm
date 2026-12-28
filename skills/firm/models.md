@@ -46,7 +46,7 @@ A shape that is not in the table: collect three pictures of real ones, and write
 - **One sun, soft and light shadows,** high from one side, plus a soft fill from the sky. Shadows place things on the ground. Never pure black.
 - **A long lens:** 25 to 35 degrees field of view. Wide angles make a plant look like a toy.
 - **Open with the best view:** everything visible, about 25 degrees above the ground, tall things at the back.
-- No glow, fog, spinning camera or shine unless the task needs it.
+- No glow, fog, spinning camera or shine in a view that people work with. Films and pictures made from the model follow `film.md` instead. In both, illustrative parts never look like facts.
 
 ## Labels, results and controls
 
@@ -69,6 +69,7 @@ A shape that is not in the table: collect three pictures of real ones, and write
 | Person | Their part |
 |---|---|
 | Frontend Engineer (Alex) | Builds the model and the view |
+| Film and Photo Director (Gordon) | Films and still pictures from the finished model: shots, light, camera, export |
 | Builder (Benjamin) | Delivers clean items: name, type, position, size and unit, checked for overlaps and swapped axes. Keeps calculations on the plain shapes |
 | Researcher (Mike) | Real sizes, typical layouts and reference pictures, with sources |
 | UX Adviser (Donna) | What the view must answer, and whether a plan or table would do it better |

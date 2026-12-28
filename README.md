@@ -68,6 +68,7 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 | Financial Analyst (Stu) | Financial statements, ratios, DCF, LBO, risk models, regression, Monte Carlo and forecasts | [Guide](docs/agents/finance/README.md) |
 | Domain Engineer (Sheila) | Formulas, standards, units and proof for technical calculations | [Guide](docs/agents/domain/README.md) |
 | Data and AI Specialist (Lola) | Data quality, machine learning, document extraction and measured accuracy | [Guide](docs/agents/data/README.md) |
+| Film and Photo Director (Gordon) | 3D renders, film, video editing, photography and retouching | [Guide](docs/agents/film/README.md) |
 | Reviewer (Louis) | Reviews and tests finished work | [Guide](docs/agents/reviewer/README.md) |
 | Security Reviewer (Samantha) | Attacks work that must not fail, and tests speed and reliability | [Guide](docs/agents/security/README.md) |
 
@@ -152,7 +153,7 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 
 **Version 1.3.1 against 1.3.0.** Each `max` built a complete platform and a small library once. Both passed all 50 hidden tests, after one over-strict test was corrected. 1.3.1 cost 16% less ($13.90 against $16.46) and took 12% longer, which is within chance for single builds. Its screens scored lower in two blind reviews by Claude: 12 of 20 against 15. So the new rules saved money but did not make the result better. See the [comparison](benchmarks/results/max-1.3.1/README.md).
 
-**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, 3D models, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
+**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Film and Photo Director, 3D models, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
 
 - **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
 - **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.

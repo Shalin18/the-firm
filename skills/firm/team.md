@@ -31,6 +31,7 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Financial Analyst (Stu) | `firm-finance` | auto | Statements, ratios, DCF, LBO, risk models, regression, Monte Carlo, distributions, forecasts |
 | Domain Engineer (Sheila) | `firm-domain` | auto | Formulas, standards, units, valid ranges and proof for technical calculations. Before the building starts |
 | Data and AI Specialist (Lola) | `firm-data` | auto | Data quality, test sets, machine learning, document extraction, AI features and their measured accuracy |
+| Film and Photo Director (Gordon) | `firm-film` | auto | 3D renders, camera, light, film and video, editing, color, sound, photography, retouching |
 | Reviewer (Louis) | `firm-reviewer` | auto | Review and final testing of finished work |
 | Security Reviewer (Samantha) | `firm-security` | auto | Attacking work that must not fail. Also speed and reliability, when the brief asks |
 
@@ -44,6 +45,7 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Database work | Builder for design and queries; Release Engineer for upgrades, backups and moves |
 | Exchange, wallet or payments | Researcher for the rules first, then Strategist, Builder, Frontend Engineer, Security Reviewer, Release Engineer |
 | Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
+| Film, advert, animation, product pictures or photo series | Film and Photo Director; Marketer for message and channel, Frontend Engineer for a 3D model or page, Researcher for licenses and marking rules, UX Adviser for captions and motion. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/film.md` |
 | Financial model, valuation, risk or trading tool | Financial Analyst; Reviewer for a second calculation; Builder and Frontend Engineer when it becomes an app |
 | Engineering, scientific or safety calculation | Domain Engineer first, then Builder, Reviewer; Security Reviewer when a wrong result is dangerous |
 | Data or AI product | Data and AI Specialist, Builder; Researcher for models and rules, Reviewer for the locked test |
