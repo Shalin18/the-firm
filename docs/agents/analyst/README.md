@@ -24,6 +24,7 @@ Sets the structure first, ties each claim to evidence and writes for the person 
 | Software | Write a testable specification, README, user or API guide, or release notes |
 | Education | Create a study guide, lesson outline or marking rubric |
 | Personal | Draft a CV, cover letter, complaint or application |
+| Literature review | Write a review with page numbers and a checked reference list |
 
 These are examples, not limits.
 

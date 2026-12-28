@@ -23,6 +23,7 @@ Starts with one customer and one promise, chooses few channels, writes the finis
 | Search | Find what customers search for, and plan pages that answer it |
 | Social media | Plan and write posts for the channels that fit |
 | Results | Choose a goal, set up how to track it and read the figures |
+| Scientific claims | Check that a cited study exists and supports the copy |
 
 These are examples, not limits.
 

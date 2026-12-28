@@ -49,6 +49,7 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Financial model, valuation, risk or trading tool | Financial Analyst; Reviewer for a second calculation; Builder and Frontend Engineer when it becomes an app |
 | Engineering, scientific or safety calculation | Domain Engineer first, then Builder, Reviewer; Security Reviewer when a wrong result is dangerous |
 | Simulation, dynamic model, prediction or live copy of a real thing, in any industry | Domain Engineer for the model, Data and AI Specialist for calibration and the locked test, Builder; Frontend Engineer for playback, Researcher for published cases, Reviewer for a second method. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/simulation.md` |
+| Literature review, scientific or experimental data, figures for a paper, research funding, biology or medicines | Researcher for sources and lookups, Data and AI Specialist for the analysis and figures, Domain Engineer for what the numbers mean, Analyst for the text, Reviewer to check citations and repeat the run. One of them is often enough. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/science.md` |
 | Data or AI product | Data and AI Specialist, Builder; Researcher for models and rules, Reviewer for the locked test |
 | Tender, due diligence or official file | Analyst for the matrix and the files, Researcher for the rules, Financial Analyst for the figures |
 | Reports and research | Researcher, Analyst, Reviewer |

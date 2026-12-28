@@ -23,6 +23,7 @@ Orders steps by risk and dependency, cuts those that do not serve the goal, and 
 | Execution | Apply the same well-defined change across many files or records |
 | Emergency planning | Write a continuity plan or call tree for the right experts to check |
 | Personal | Plan a house move, study timetable or trip |
+| Funding | Put grant deadlines and conditions into the plan |
 
 These are examples, not limits.
 

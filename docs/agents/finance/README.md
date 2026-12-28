@@ -25,6 +25,7 @@ Builds linked, checked models from a tested set of calculations. The method is i
 | Distributions | Find which distribution fits the data, and what the tails mean |
 | Forecasts | Forecast monthly sales with a range, tested against last season |
 | Credit | Estimate expected loss for a set of loans |
+| Evidence | Check the studies behind an assumption, and record how a model was run |
 
 These are examples, not limits.
 

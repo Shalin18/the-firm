@@ -1,6 +1,7 @@
 """Run with: python3 -m unittest discover -s tests"""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -58,6 +59,15 @@ terraform plan
 aws s3 ls
 aws ec2 describe-instances
 ls ~/.claude/plugins/data/the-firm/sessions
+cd /tmp && python3 "/Users/x y/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/bio.py" pdb 4HHB > out.json
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py check --file refs.bib | head -40
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py check 10.1000/xyz --title "A study"
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py search "turbulence" --source arxiv
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/bio.py uniprot TP53
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/open_data.py grants "combustion"
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/find_python.py
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/pdf_text.py paper.pdf -o /tmp/x.txt
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/record_run.py --python python3 --input data.csv --output figure.png analysis.py
 sqlite3 app.db "SELECT * FROM users"
 find . -name '*.py' -exec grep -l foo {} +
 find /tmp/work -name '*.log' -delete
@@ -183,6 +193,17 @@ pnpm -r publish
 bash -lc "git push"
 su -c "git push"
 rm -rf ~/.claude/plugins/data/the-firm
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py check 10.1/x; git push
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py check $(git push)
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/pdf_text.py a.pdf -o ~/.claude/settings.json
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/pdf_text.py a.pdf -o ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/bio.py
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/pdf_text.py a.pdf -o ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/scripts/guard.py
+echo x > ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py
+tee python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py
+rm ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/papers.py
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/other.py
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/../../../../scripts/guard.py
+python3 ~/.claude/plugins/cache/the-firm/the-firm/1.3.9/skills/firm/assets/science/bio.py uniprot TP53 && rm -rf ~
 echo '{}' > ~/.claude/settings.json""".split("\n")
 
 TOOLS_SAFE = ["mcp__gmail__search_threads", "mcp__gmail__create_draft", "mcp__github__list_issues", "mcp__fs__write_file",
@@ -668,10 +689,20 @@ class Job(unittest.TestCase):
             self.assertTrue(repo_file("skills", "firm", "assets", name))
 
     def test_guides_reach_the_people_who_need_them(self):
-        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"], "simulation.md": ["domain", "data", "builder", "reviewer", "researcher", "planner"], "film.md": ["film", "frontend", "marketing", "ux", "researcher", "reviewer"]}.items():
+        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"], "simulation.md": ["domain", "data", "builder", "reviewer", "researcher", "planner"], "science.md": ["researcher", "data", "domain", "analyst", "finance", "builder", "frontend", "planner", "marketing", "reviewer"], "film.md": ["film", "frontend", "marketing", "ux", "researcher", "reviewer"]}.items():
             self.assertGreater(len(repo_file("skills", "firm", guide)), 1000)
             for who in people:
                 self.assertIn("skills/firm/" + guide, repo_file("agents", f"firm-{who}.md"), who)
+
+    def test_science_tools_are_there(self):
+        page = repo_file("skills", "firm", "science.md")
+        for name in re.findall(r"SCI/(\w+\.py)", page):
+            self.assertTrue(repo_file("skills", "firm", "assets", "science", name))
+        for who in re.findall(r"^\| [\w ]+ \((\w+)\) \|", page, re.M):
+            key = next(k for k, v in team.ROLES.items() if v[1] == who)
+            self.assertIn("skills/firm/science.md", repo_file("agents", f"firm-{key}.md"))
+        legal = repo_file("agents", "firm-researcher.md").split("and look for:\n")[1]
+        self.assertTrue(legal.startswith("  - a privacy policy"))      # nothing may split this list
 
     def test_film_kit(self):
         for file in ("film.js", "record.mjs", "film-example.html"):

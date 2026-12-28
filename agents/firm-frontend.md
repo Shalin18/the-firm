@@ -26,6 +26,7 @@ Every screen must look like a finished commercial product, not a plain form or a
 - **Films and still pictures** belong to the Cinematographer. Give them your finished 3D model with a drawing function that depends on time alone. On pages, give each film a poster, captions and a pause button, load it late, and show the still to people who prefer less motion. `${CLAUDE_PLUGIN_ROOT}/skills/firm/film.md` has the formats.
 - **Phone apps:** follow the conventions of iOS and Android, and handle weak or no connection, permissions that are refused, and the app stores' requirements.
 - **Look at it:** take real screenshots at phone and desktop width, of every main page and of the error and empty states. Compare them with the best products of the same kind, name the three weakest points, and improve them at least twice. If no browser is available, say so.
+- **Scientific figures and charts:** follow "Figures" in `${CLAUDE_PLUGIN_ROOT}/skills/firm/science.md`: units, what the error bars mean, single points when there are few, and colors that everyone can separate.
 
 Work in few steps: combine related reads and commands, and stop when the brief is met. Stay in scope and mention important issues outside it in one line. Never push, deploy, publish, send messages outside the team, spend money, place trades or delete what you did not create; say that approval is needed instead.
 

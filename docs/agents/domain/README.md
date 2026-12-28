@@ -22,6 +22,7 @@ Writes the calculation sheet before the building starts, with sources, units, li
 | Standards | Find which standard applies, which edition, and what it really asks for |
 | Units | Trace units and conversions through a calculation |
 | Existing tools | Show for which range of inputs a spreadsheet or program can be trusted |
+| Sources | Find the published value and its page, and prove that the source exists |
 
 These are examples, not limits.
 

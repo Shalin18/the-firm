@@ -25,6 +25,7 @@ Chooses a look that fits the product and its users, builds the screens, then che
 | Phones | Fix layouts that break or scroll sideways on small screens |
 | Accessibility | Keyboard use, focus, labels and contrast |
 | Design system | One set of colors, type, buttons and cards for a product |
+| Scientific charts | Show measurements with units, error bars and readable colors |
 
 These are examples, not limits.
 

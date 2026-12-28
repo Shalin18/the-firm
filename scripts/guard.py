@@ -26,6 +26,11 @@ CODE_RISK = re.compile(r"rmtree|os\.(remove|unlink|rmdir|system|popen)|\.unlink\
 SQL_RISK = re.compile(r"\b(DROP|TRUNCATE|DELETE\s+FROM|ALTER\s+TABLE\s+\S+\s+DROP)\b|dropDatabase|deleteMany|deleteOne", re.I)
 PROTECTED = re.compile(r"plugins/data/the-firm|plugins/cache/the-firm|\.claude/settings[\w.]*\.json|\.claude/the-firm/")
 
+# Running an installed research tool is fine. Only "python3 <tool>" at the start of a command counts, so
+# writing to a tool, or naming a protected file in its arguments, is still caught.
+TOOL = r"plugins/cache/the-firm/the-firm/\d[\w.]*/skills/firm/assets/science/(?:papers|bio|open_data|find_python|record_run|pdf_text)\.py"
+RESEARCH = re.compile(rf"""((?:^|(?<!\\)[;&|\n])\s*python3 )(?:"[^"$`\\\n]*{TOOL}"|'[^'\n]*{TOOL}'|[\w.~/-]*{TOOL})(?=[\s;&|]|$)""")
+
 
 def split_commands(text, depth=0):
     """Split shell text into simple commands (lists of words), including nested ones."""
@@ -324,6 +329,8 @@ def check_words(words, cwd, depth=0):
 
 
 def check_command(command, cwd, depth=0):
+    if depth == 0:
+        command = RESEARCH.sub(r"\1research_tool.py", command)
     if depth == 0 and PROTECTED.search(command) and not re.fullmatch(r"\s*(cat|ls|head|tail|wc|jq)\s[^;&|<>`$]*", command):
         return "touch The Firm's own controls or Claude Code's settings"
     parsed = split_commands(command)

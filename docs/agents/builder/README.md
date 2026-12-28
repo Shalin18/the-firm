@@ -30,6 +30,7 @@ Prefers a simple working system to a clever one. Finds the cause of a bug before
 | Science and engineering | Write a simulation, process sensor readings, reproduce a calculation from a paper |
 | Media | Batch-resize images, cut or convert video, generate charts |
 | Personal | Build a budget tracker or sort a photo library |
+| Research software | Build lookups in public scientific databases into a tool |
 
 These are examples, not limits.
 

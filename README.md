@@ -84,6 +84,7 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 - **A budget for the whole job.** `max` sets one at the start. The plugin reminds the Lead at 80% and 100%, and the Lead then asks you before going on. It counts time and written tokens, not the context that is read again, so it is a reminder and not a cap on cost.
 - **Lessons.** A serious fault can become a check for later jobs. Lessons are kept only on your computer, in `~/.claude/the-firm/lessons.json`. Ask The Firm to show, add or forget one.
 - **Result first.** You see the result as soon as it is built and tested, marked as not final while the review runs. An update follows. At `max`, you hear when a first version runs, marked as not reviewed, and get the final result after the reviews are in.
+- **Research with sources that exist.** Tools for papers, long PDFs, datasets, US grants and eleven life-science databases, a check that finds invented, mismatched and retracted citations, and a record of how each analysis was made. Ten people on the team know how to use them.
 - **A legal-risk check before the public uses it.** At `mid` and `max`, the Researcher looks for common legal risks, such as missing privacy terms, tracking without consent or copied material. It points out what a lawyer should confirm and is not legal advice.
 - **A model for each job.** Routine work goes to a cheaper model. Difficult or risky work stays on your session's model.
 - **A plan for difficult work.** Before building, the Lead shows a plan of at most six lines: who does each part, on which model, and the check that proves it.
@@ -154,7 +155,7 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 
 **Version 1.3.1 against 1.3.0.** Each `max` built a complete platform and a small library once. Both passed all 50 hidden tests, after one over-strict test was corrected. 1.3.1 cost 16% less ($13.90 against $16.46) and took 12% longer, which is within chance for single builds. Its screens scored lower in two blind reviews by Claude: 12 of 20 against 15. So the new rules saved money but did not make the result better. See the [comparison](benchmarks/results/max-1.3.1/README.md).
 
-**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Cinematographer, 3D models, simulations, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
+**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Cinematographer, 3D models, simulations, research tools, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
 
 - **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
 - **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.
@@ -167,11 +168,12 @@ See the [full results, limits and rejected designs](benchmarks/results/levels-1.
 
 ```bash
 python3 -m unittest discover -s tests
+python3 tests/science_live.py   # asks each public research service once
 ```
 
 ## Privacy
 
-The plugin runs on your computer and sends nothing anywhere itself. It reads the session log to add up the receipt, and keeps a small file for each session with the job's start time and the number of approval prompts. Those files are removed after 30 days.
+The plugin runs on your computer and sends nothing anywhere by itself. When a job needs papers, datasets, grants or database facts, its research tools send the search words to public services such as Crossref, arXiv, Zenodo, Grants.gov and UniProt, without your name, account or a key. It reads the session log to add up the receipt, and keeps a small file for each session with the job's start time and the number of approval prompts. Those files are removed after 30 days.
 
 ## Licence
 

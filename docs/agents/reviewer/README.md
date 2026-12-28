@@ -24,6 +24,7 @@ Starts with the claims that would do the most damage if wrong, tests them, and r
 | Business | Test a proposal for gaps, wrong assumptions and broken promises |
 | Data | Look for duplicates, impossible values and rows that went missing |
 | Personal | Check an application, tax worksheet or itinerary before you send it |
+| Research | Check the citations and repeat the analysis |
 
 These are examples, not limits.
 

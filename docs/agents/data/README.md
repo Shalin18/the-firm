@@ -22,6 +22,7 @@ Checks the data first, locks away a test set, and keeps a model only if it beats
 | AI features | Compare models for quality, cost and time on the same examples |
 | Search and assistants | Test whether answers are supported by the documents |
 | In use | Notice when new data no longer looks like the data it was built on |
+| Experiments | Compare groups, fit a curve and make the figure, with a record that lets others repeat it |
 
 These are examples, not limits.
 

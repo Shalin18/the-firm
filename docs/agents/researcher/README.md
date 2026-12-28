@@ -24,6 +24,7 @@ Reads fast and widely, goes to primary sources, and separates what is known from
 | Finance | Read company filings, compare fees, check where a figure comes from |
 | History and culture | Trace the origin of an idea, build a timeline |
 | Personal | Compare schools, products, neighbourhoods or travel options |
+| Papers and data | Find studies, check a reference list for invented or retracted papers, find open datasets and US grants |
 
 These are examples, not limits.
 
