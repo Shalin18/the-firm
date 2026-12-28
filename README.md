@@ -68,7 +68,7 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 | Financial Analyst (Stu) | Financial statements, ratios, DCF, LBO, risk models, regression, Monte Carlo and forecasts | [Guide](docs/agents/finance/README.md) |
 | Domain Engineer (Sheila) | Formulas, standards, units and proof for technical calculations | [Guide](docs/agents/domain/README.md) |
 | Data and AI Specialist (Lola) | Data quality, machine learning, document extraction and measured accuracy | [Guide](docs/agents/data/README.md) |
-| Film and Photo Director (Gordon) | 3D renders, film, video editing, photography and retouching | [Guide](docs/agents/film/README.md) |
+| Cinematographer (Gordon) | 3D renders, film, video editing, photography and retouching | [Guide](docs/agents/film/README.md) |
 | Reviewer (Louis) | Reviews and tests finished work | [Guide](docs/agents/reviewer/README.md) |
 | Security Reviewer (Samantha) | Attacks work that must not fail, and tests speed and reliability | [Guide](docs/agents/security/README.md) |
 
@@ -77,6 +77,7 @@ Each role has a nickname, and you can use either one. Each guide lists example t
 - **Few people by default.** Every extra person costs tokens and time, so work is split only when there is a clear gain. `max` checks more, but it too starts only the people whom the risk calls for.
 - **Review follows risk**, except at `base`, which has no separate review. The Lead checks low-risk work, the Reviewer checks medium and high-risk work, and the Security Reviewer checks anything security-related.
 - **People can talk to each other** at `mid` and `max`. Specialists in the background message the Lead or each other when something changes a colleague's work, such as a serious fault or a blocking question. The Lead makes every decision. The plugin gives each person a contacts list as they start and keeps it up to date. Each person can send 4 messages per job, and only to people on that job. It uses Claude Code's own messaging, so there is nothing to install. At `base` it is off.
+- **Close colleagues.** Four groups know each other's work best: Cinematographer, Frontend Engineer, Marketer and UX Adviser; Reviewer and Security Reviewer; Builder, Release Engineer, Domain Engineer, and Data and AI Specialist; Researcher, Analyst, Planner, Financial Analyst and Strategist. At `max` they always consult each other. At `mid` they do so only when they need extra help.
 - **One page for everyone.** At `mid` and `max`, the Lead keeps a short job page with the requirements, decisions, commands and file owners, and the plugin gives it to each person who starts. Nobody works out the same thing twice.
 - **Scripts first, then people.** A built-in script runs your project's own tests and checks, looks for secrets and basic page faults, and tries many requests at once. Reviewers then judge what a script cannot. It installs nothing.
 - **Reviews grow with the risk.** Even `max` starts with the reviewers that the work needs, and adds others for shared services, public products or after a serious finding.
@@ -153,7 +154,7 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 
 **Version 1.3.1 against 1.3.0.** Each `max` built a complete platform and a small library once. Both passed all 50 hidden tests, after one over-strict test was corrected. 1.3.1 cost 16% less ($13.90 against $16.46) and took 12% longer, which is within chance for single builds. Its screens scored lower in two blind reviews by Claude: 12 of 20 against 15. So the new rules saved money but did not make the result better. See the [comparison](benchmarks/results/max-1.3.1/README.md).
 
-**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Film and Photo Director, 3D models, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
+**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Cinematographer, 3D models, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
 
 - **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
 - **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.

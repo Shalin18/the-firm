@@ -69,7 +69,7 @@ A shape that is not in the table: collect three pictures of real ones, and write
 | Person | Their part |
 |---|---|
 | Frontend Engineer (Alex) | Builds the model and the view |
-| Film and Photo Director (Gordon) | Films and still pictures from the finished model: shots, light, camera, export |
+| Cinematographer (Gordon) | Films and still pictures from the finished model: shots, light, camera, export |
 | Builder (Benjamin) | Delivers clean items: name, type, position, size and unit, checked for overlaps and swapped axes. Keeps calculations on the plain shapes |
 | Researcher (Mike) | Real sizes, typical layouts and reference pictures, with sources |
 | UX Adviser (Donna) | What the view must answer, and whether a plan or table would do it better |

@@ -1,4 +1,4 @@
-# Film and Photo Director (Gordon)
+# Cinematographer (Gordon)
 
 **Makes pictures and films that show one thing clearly, and checks the finished file.**
 
@@ -6,7 +6,7 @@ Plans the shots, sets camera and light, makes, edits and exports. The method is 
 
 | | |
 |---|---|
-| Role | Film and Photo Director |
+| Role | Cinematographer |
 | Nickname | Gordon |
 | Agent name | `the-firm:firm-film` |
 | Tools | Read, edit and write files, run commands, search the web |
@@ -31,7 +31,7 @@ These are examples, not limits.
 Use the role or the nickname:
 
 ```text
-/firm mid have the Film and Photo Director make a 30-second film of our plant from the 3D model
+/firm mid have the Cinematographer make a 30-second film of our plant from the 3D model
 /firm ask Gordon to write a shot list for our product launch
 ```
 

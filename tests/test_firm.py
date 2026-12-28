@@ -675,6 +675,18 @@ class Job(unittest.TestCase):
         done = subprocess.run([node, "--test", os.path.join(ROOT, "tests", "film_test.mjs")], capture_output=True, text=True, timeout=60)
         self.assertEqual(done.returncode, 0, done.stdout[-3000:])
 
+    def test_close_colleagues_name_each_other(self):
+        groups = [("film", "frontend", "marketing", "ux"), ("reviewer", "security"), ("release", "domain", "data", "builder"), ("researcher", "analyst", "planner", "finance", "strategist")]
+        table = repo_file("skills", "firm-max", "SKILL.md")
+        for group in groups:
+            self.assertTrue(any(all(team.ROLES[k][0] in line for k in group) for line in table.splitlines() if line.startswith("|")), group)
+            for who in group:
+                line = next(x for x in repo_file("agents", f"firm-{who}.md").splitlines() if x.startswith("**Close colleagues:**"))
+                self.assertIn("When the brief says `max`, always consult them", line)
+                self.assertIn("At other times ask only when you need extra help", line)
+                for other in team.ROLES:
+                    self.assertEqual("the " + team.ROLES[other][0] + " (" in line, other in group and other != who, (who, other))
+
     def test_everyone_on_the_team_is_complete(self):
         names = [nickname for _, nickname in team.ROLES.values()]
         self.assertEqual(len(names), len(set(names)))

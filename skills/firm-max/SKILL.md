@@ -77,7 +77,7 @@ A model the user has set always wins, and nobody gets a model that costs more th
 | Domain Engineer | Results rest on technical formulas, standards or safety limits | The calculation sheet with sources, valid ranges and worked cases. Start them first: the Builder and the tester use it |
 | Financial Analyst | Money is modeled, valued, forecast or put at risk | The model and its checks, or the calculation sheet and worked cases for an app |
 | Data and AI Specialist | The result learns from data, extracts from documents or uses AI | The measure, the locked test set and the plain rule to beat, then the method |
-| Film and Photo Director | It needs a film, animation, rendered picture or photo series | The shot list first, then the finished files. The Frontend Engineer owns interactive 3D and gives them the model |
+| Cinematographer | It needs a film, animation, rendered picture or photo series | The shot list first, then the finished files. The Frontend Engineer owns interactive 3D and gives them the model |
 | Analyst | A long document, data set or finished file is part of the result | A separate part that you agree in the brief |
 | People the user added | Their field fits | What they are for |
 
@@ -86,6 +86,22 @@ A model the user has set always wins, and nobody gets a model that costs more th
 Specialists must be quick, because their work only helps while you can still use it. Tell the independent tester this in the brief: cover every numbered requirement and its limits, both halves together, with one compact script that runs in under a minute; send it as soon as it runs once against a small model of the brief; do not test the tests, plant bugs in them or polish them; use at most 6 tool calls.
 
 Let them talk to each other as `team.md` describes under "Let people talk to each other". The plugin gives everyone the contacts file. Say in each brief who needs what from whom: the UX Adviser sends the Frontend Engineer what the screens must do, and you tell the Frontend Engineer when an address or field changes.
+
+### Close colleagues
+
+These people know each other's work best:
+
+| Group | What they settle together |
+|---|---|
+| Cinematographer, Frontend Engineer, Marketer, UX Adviser | One message and one look across film, pictures and pages, clear to the people who use them |
+| Reviewer, Security Reviewer | Who checks what, so that nothing is missed or done twice. Never their verdicts before both have reported |
+| Release Engineer, Domain Engineer, Data and AI Specialist, Builder | Correct formulas and data, in software that can be built, run and watched |
+| Researcher, Analyst, Planner, Financial Analyst, Strategist | Facts, figures and dates that agree, behind one recommendation |
+
+- **At `max` they always consult each other.** Write `max` and the group in every brief, and say who hands what to whom. Each person asks the close colleagues whose field touches their part, once and early.
+- **Start the whole group only if the project needs all of it.** If it needs one or some of them, start those. When a question goes to a close colleague who is not on the job, bring that person in for advice only: one question, the facts it needs, at most 3 tool calls, and an answer in under 100 words. Put several questions to the same person in one brief.
+- Advice is not an order. The person who owns the part decides, and you settle disagreements. A blind tester asks nobody how the work was built.
+- Before you deliver, check that each person consulted their colleagues, and what changed because of it. Say in the receipt if someone did not.
 
 Give every specialist the field to work in, for example "payments specialist" or "clinical safety specialist", and the requirement numbers they own. Leave out anyone who would only add noise. Tell the user in one short table who does what.
 
