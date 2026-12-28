@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example: a plant with detectors, gas, results and a change</title>
+<!-- This example loads three.js from a public server. In a product, keep a copy in the project. -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.177.0/build/three.module.min.js" } }</script>
+<style>
+  body { margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #1c2226; background: #fff; } main { max-width: 1200px; margin: 0 auto; padding: 20px 16px; } h1 { margin: 0 0 4px; font-size: 24px; } p { margin: 0 0 12px; max-width: 76ch; color: #535d65; }
+  .bar, .cards { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; } button { min-height: 44px; padding: 0 14px; border: 1px solid #aeb7bd; border-radius: 3px; background: #fff; font: inherit; cursor: pointer; } [aria-pressed="true"] { background: #0f5a6e; color: #fff; } :focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+  .view { position: relative; height: min(68vh, 640px); border: 1px solid #d8dde1; } canvas { display: block; width: 100%; height: 100%; } .cards { gap: 32px; margin-top: 12px; } ul { list-style: none; margin: 0; padding: 0; }
+  .tag3d { padding: 1px 6px; background: #fff; border: 1px solid #cfd5d9; border-radius: 3px; font: 12px/1.5 ui-monospace, Menlo, monospace; } .tag3d.alarm { background: #a52a20; border-color: #a52a20; color: #fff; } .tag3d.change { background: #0f5a6e; border-color: #0f5a6e; color: #fff; }
+  .mark { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid; font: 700 14px/1 system-ui; text-decoration: none; pointer-events: auto; } .Seen { color: #1d6b3f; } .Late { color: #8a5200; } .Missed { color: #a52a20; } .Unknown { color: #4c5862; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Example plant</h1>
+  <p>Invented, with invented results. Shapes, posts, pipes and the steel structure are illustrative; “As calculated” shows only the boxes in the data.</p>
+  <div class="bar"><button id="full" aria-pressed="true">Detailed</button><button id="plain" aria-pressed="false">As calculated</button><button id="all">Overview</button><button id="near">The leak</button><button id="change" aria-pressed="false">With scaffold</button></div>
+  <div class="view"><canvas role="img" aria-label="Example plant. The results are listed below."></canvas></div>
+  <div class="cards"><div><strong>Worst result at each leak point</strong><ul id="counts"></ul></div><div id="legend"></div></div>
+  <p id="fault" role="status"></p>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { parts, Model, stage } from "./models.js";
+import { kindOf, freeSpot, reach, scale, worstAt, clearestView, plantParts, cloud } from "./plant.js";
+const box = (tag, name, x0, y0, z0, x1, y1, z1) => ({ tag, name, x0, y0, z0, x1, y1, z1 }), extent = { x0: 0, y0: 0, x1: 34, y1: 24 };
+const items = [box("V-1", "Separator", 3, 15, 0, 8, 17.4, 3.2), box("V-2", "Separator", 3, 10.5, 0, 8, 12.9, 3.2), box("E-1", "Heat exchanger", 2, 6.5, 0, 7.5, 7.9, 2.2), box("C-1", "Column", 23, 18, 0, 25.4, 20.4, 14), box("K-1", "Gas compressor", 22, 9, 0, 27, 12, 3), box("P-1", "Pump", 11, 6.4, 0, 13, 7.4, 1.4), box("H-1", "Pump house", 29.5, 17, 0, 33, 21, 3.2), box("R-1", "Pipe rack", 1, 1.6, 0, 33, 4, 5)];
+const dense = box("M-1", "Pipework module", 28, 8, 0, 33, 14, 5), detectors = [["GD-1", 11.5, 14.2, 1.6], ["GD-2", 13.8, 14.8, 1.6], ["GD-3", 20.4, 13.6, 1.4], ["GD-4", 9.4, 9, 1.2]];
+const cases = [["S-1", 8.6, 13.8, 1.4, "Seen"], ["S-2", 8.6, 13.8, 1.4, "Late"], ["S-3", 21.6, 8.6, 1.2, "Missed"], ["S-4", 27.6, 11, 2.4, "Unknown"], ["S-5", 13.4, 6, .8, "Seen"]].map(([id, x, y, z, result]) => ({ id, x, y, z, result }));
+const gas = Array.from({ length: 24 }, (_, i) => ({ x: 8.6 + i * .42, y: 13.8 + i * .07, z: 1.4 + i * .012, radius: .06 + i * .034, value: 100 * Math.exp(-i / 9), t: i * .5 })), change = box("", "", 15.5, 11.5, 0, 19.5, 13.5, 4);
+const SIGN = { Missed: "×", Unknown: "?", Late: "!", Seen: "✓" }, paint = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide }), $ = (q) => document.querySelector(q);
+const looks = { paint: paint("#eceff1", .15, .5), steel: paint("#858e98", .6, .45), deck: paint("#aab1b9", .5, .6), gas: paint("#d3a51f", .2, .5), water: paint("#b8382c", .2, .5), process: paint("#8f98a0", .5, .4), plain: paint("#d5dade", 0, .8), head: paint("#3b434b", .4, .5), boards: paint("#cbbd98", 0, .8), box: new THREE.MeshBasicMaterial({ color: "#0f5a6e", transparent: true, opacity: .14, depthWrite: false }) };
+try {
+  const p = parts(THREE), q = plantParts(THREE, p), full = new Model(THREE), plain = new Model(THREE), site = new Model(THREE), extra = new Model(THREE), sensors = new Model(THREE), view = stage(THREE, $("canvas"), { extent }), names = { body: "paint" };
+  const keep = [...detectors.map((d) => d.slice(1)), ...cases.map((c) => [c.x, c.y, c.z])], clear = (a, b, r) => keep.every((k) => reach(k, a, b) - r > .45), whole = (b) => p.block(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1);
+  for (const b of items) {
+    const kind = kindOf(b), x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, w = b.x1 - b.x0, d = b.y1 - b.y0; plain.add("plain", whole(b));
+    const made = kind === "vessel" ? p.vessel({ x, y, z: b.z1 - .3 - d * .42, length: w, radius: d * .42 }) : kind === "column" ? p.column({ x, y, height: b.z1 - 1.1, radius: w / 2 - .5 }) : kind === "pump" ? p.pump({ x, y, length: w, width: d }) : kind === "exchanger" ? q.exchanger(b) : kind === "compressor" ? q.compressor(b)
+      : kind === "rack" ? p.rack({ x, y, length: w, width: d, levels: [3, 4.6], runs: [[0, -.6, .14, "process"], [0, 0, .1, "gas"], [0, .6, .13, "process"], [1, -.7, .09, "water"], [1, 0, .1, "gas"], [1, .6, .12, "process"]].map(([level, across, radius, material]) => ({ level, across, radius, material })) }) : { plain: [whole(b)] };
+    full.put(q.fitInside(made, b), names); view.label(b.tag, x, y, b.z1 + .2, { rank: b.z1 });
+  }
+  plain.add("plain", whole(dense)); full.put(q.pipeModule(dense, clear), names); view.label("M-1, congested", 30.5, 11, 5.2, { rank: 5 });
+  const free = freeSpot(extent, [...items, dense, { ...change }, { x0: 8, y0: 12, x1: 19, y1: 16.5 }], keep, 7, 5); if (free) site.put(p.frame({ ...free, levels: [3.4, 6.8] }), names);     // clear of the gas and the change too
+  for (const [tag, x, y, z] of detectors) { sensors.put(q.detector({ x, y, z }), names); const t = { "GD-1": 11, "GD-2": 14 }[tag]; view.label(t ? `${tag}, alarm at ${t} s` : tag, x, y, z + .4, { rank: 1, must: !!t, className: t ? "tag3d alarm" : "tag3d" }); }
+  extra.put(q.scaffold(change, clear), names).add("box", whole(change)); const note = view.label("Scaffold", 17.5, 12.5, 4.2, { must: true, className: "tag3d change" });
+  const groups = [full, plain, site, sensors, extra].map((m) => m.build(looks, { edges: ["paint", "plain"] })); view.scene.add(...groups); extra.group.traverse((o) => { if (o.name === "box") o.castShadow = false; });
+  const colors = scale({ title: "Gas along its path", unit: "% of the lower flammable limit", limit: 20 }), c = cloud(THREE, gas, colors); view.scene.add(c.mesh); $("#legend").append(colors.legend());
+  const { marks, counts } = worstAt(cases, Object.keys(SIGN));
+  for (const m of marks) { const a = Object.assign(document.createElement("a"), { className: `mark ${m.result}`, href: `#${m.id}`, textContent: SIGN[m.result], title: `${m.id}: ${m.result}` }); a.setAttribute("aria-label", `${m.id}: ${m.result}${m.cases.length > 1 ? `, worst of ${m.cases.length} cases here` : ""}`); view.label("", m.x, m.y, m.z, { must: true, rank: 9 - m.rank, node: a }); }
+  for (const [word, n] of Object.entries(counts)) $("#counts").append(Object.assign(document.createElement("li"), { textContent: `${SIGN[word]} ${word}: ${n}` }));
+  let boxes = false, changed = false;
+  const show = () => { full.group.visible = site.group.visible = !boxes; plain.group.visible = boxes; extra.group.visible = changed; note.style.display = changed ? "" : "none"; $("#full").setAttribute("aria-pressed", !boxes); $("#plain").setAttribute("aria-pressed", boxes); $("#change").setAttribute("aria-pressed", changed); view.draw(); };
+  const corners = [...items, dense].flatMap((b) => [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].flatMap(([x, y]) => [[x, y, b.z0], [x, y, b.z1]])), all = () => view.fit(corners, 200, 24), near = () => { const spots = [...gas.map((g) => [g.x, g.y, g.z]), ...detectors.slice(0, 2).map((d) => d.slice(1))], v = clearestView(spots, items); view.fit([...spots, [7, 11, 0], [20, 17, 3]], v.from, v.above); };
+  $("#full").onclick = () => { boxes = false; show(); }; $("#plain").onclick = () => { boxes = true; show(); }; $("#change").onclick = () => { changed = !changed; show(); }; $("#all").onclick = all; $("#near").onclick = near;
+  if (location.hash === "#near") near(); else if (location.hash === "#back") view.fit([[20, 7, 0], [34, 15, 5], [20, 15, 3]], 20, 26); else all(); if (location.hash === "#plain") boxes = true; if (location.hash === "#change") changed = true; show(); window.view = view;
+} catch (error) { $("#fault").textContent = "The 3D view cannot be shown here. The results are in the list above."; console.error(error); }
+</script>
+</body>
+</html>

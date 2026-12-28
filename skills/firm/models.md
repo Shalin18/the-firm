@@ -1,6 +1,6 @@
 # Detailed 3D models
 
-How to show a plant, building, warehouse, machine or site as a model that people recognize at a glance, built from code. `assets/models.js` has the parts, `assets/model-example.html` shows them: 7 boxes of data, 8 draw calls.
+How to show a plant, building, warehouse, machine or site as a model that people recognize at a glance, built from code. `assets/models.js` has the parts, `assets/model-example.html` shows them: 7 boxes of data, 8 draw calls. `assets/plant.js` adds what a working plant view needs: detectors, gas, results and changes. `assets/plant-example.html` shows it.
 
 ## Is 3D the right choice?
 
@@ -56,6 +56,29 @@ A shape that is not in the table: collect three pictures of real ones, and write
 - Offer buttons for overview, plan and the main directions, plus zoom. The mouse wheel must not trap someone who is scrolling the page. Everything also works by keyboard, and on a phone.
 - Without WebGL, show a plan drawing or the table, with a sentence that says why.
 
+## Working views: sensors, gas, results and changes
+
+For a view in which people decide something, such as fire and gas detection, permits, monitoring or evacuation. Start from `assets/plant.js`.
+
+| Need | How | In `plant.js` |
+|---|---|---|
+| Shape from the name | "Pump" gives a pump, "Pump house" a box, and odd sizes stay boxes | `kindOf` |
+| Shape inside its box | Shrink the finished part to the item's box, whatever the sizes are | `fitInside` |
+| Detector | The head stands exactly at its position. The post beside it is illustrative. Its state is in the words, such as "GD-1, alarm at 11 s", not only in a color | `detector` |
+| Congested area | Frame and pipes inside the box. A pipe that comes within 0.45 m of a detector or leak point is left out | `pipeModule`, `reach` |
+| Scaffold or other change | Tubes and boards in a see-through box in the change color, so nobody takes it for equipment. Removed items stay as a dashed outline | `scaffold` |
+| Invented steel structure | Only on free ground, clear of detectors, leaks, gas and changes. No room means no structure. Hide it when a result or change comes near | `freeSpot` |
+| Gas, heat or smoke | Follows the calculated path and width, in clear steps of one color. It ends where the calculation ends, with words such as "not known beyond 40 m" | `cloud`, `scale` |
+| Results | One mark for each place, showing the worst of all cases there. An unknown result is an error, never "fine". The legend says whether it counts places or cases | `worstAt` |
+| Close-up | Fit the leak and its detectors, from the side where the fewest of them stand behind equipment | `clearestView` |
+
+- **Labels that matter** use `must: true`: they move until they are free, with a line back to their point. Quiet labels give way.
+- **The switch between "Detailed" and "As calculated"** keeps its choice from screen to screen. The line below it changes too: "Shapes, pipes and the steel structure are illustrative. The calculation uses the boxes." or "These are the boxes that the calculation uses."
+- **Directions:** a small cube with TOP, N, E, S and W shows where north is, and turns the view when clicked. Give the same directions as buttons for the keyboard.
+- **Placing something by clicking** also works by typing the position, and shows the position while the pointer moves. Escape cancels.
+- **On a phone,** the legends stand below the picture, never on top of it.
+- **None of this is a calculation.** The view draws results that the Domain Engineer's tested code produced, and says so when one is missing.
+
 ## Keep it fast
 
 - Merge parts that share a material, and use instances for things that repeat, such as pallets or bolts. Aim for under 60 draw calls and a first picture within 2 seconds on an ordinary laptop.
@@ -70,6 +93,7 @@ A shape that is not in the table: collect three pictures of real ones, and write
 |---|---|
 | Frontend Engineer (Alex) | Builds the model and the view |
 | Cinematographer (Gordon) | Films and still pictures from the finished model: shots, light, camera, export |
+| Domain Engineer (Sheila) | Which positions, limits, units and result words the view must show, where the calculation stops, and what may only be called advisory |
 | Builder (Benjamin) | Delivers clean items: name, type, position, size and unit, checked for overlaps and swapped axes. Keeps calculations on the plain shapes |
 | Researcher (Mike) | Real sizes, typical layouts and reference pictures, with sources |
 | UX Adviser (Donna) | What the view must answer, and whether a plan or table would do it better |
@@ -79,3 +103,10 @@ A shape that is not in the table: collect three pictures of real ones, and write
 ## Check it
 
 Take pictures at phone and desktop width from the overview, the plan and one low angle, and of the plain view. Look at them next to a picture of the real thing or the target, name the three clearest differences, and improve at least twice. Then check: nothing floats or sinks into the ground, no flickering surfaces, labels readable, no page errors, the draw calls (`renderer.info.render.calls`), and that the calculation gives the same result with the detail on and off.
+
+For a working view, also check by script, not only by eye:
+
+- Every drawn item lies inside its box, and no illustrative part comes within its clearance of a detector or leak point.
+- From many directions and at both widths, no two visible labels overlap, and every label that matters is visible while its point is in the picture.
+- The marks and the legend's counts match the results in the data, unknown ones included.
+- The gas has the same length, width and values as the calculated path.

@@ -127,12 +127,14 @@ export class Model {
     return this;
   }
 
-  build(materials) {
+  /** `edges` names the materials whose parts get thin outlines, so that light shapes stand out from a light page. */
+  build(materials, { edges = [], line = 0x59626a } = {}) {
     for (const [name, list] of this.sets) {
       if (!materials[name]) throw new Error(`No material named ${name}`);
       const mesh = new this.THREE.Mesh(this.merge(list), materials[name]);
       mesh.name = name; mesh.castShadow = mesh.receiveShadow = true;
       this.group.add(mesh);
+      if (edges.includes(name)) { const e = new this.THREE.LineSegments(new this.THREE.EdgesGeometry(mesh.geometry, 30), new this.THREE.LineBasicMaterial({ color: line, transparent: true, opacity: .55 })); e.name = `${name} edges`; this.group.add(e); }
     }
     this.sets.clear();
     return this.group;
@@ -186,39 +188,54 @@ export function stage(THREE, canvas, { extent, back = 0xffffff, sky = 0xffffff, 
   Object.assign(tray.style, { position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none" });
   canvas.parentElement.append(tray);
 
-  /** An HTML label at a point in site metres. A higher rank wins when two would overlap. */
-  function label(text, x, y, z, { rank = 0, className = "tag3d" } = {}) {
-    const el = document.createElement("span");
-    el.textContent = text; el.className = className; Object.assign(el.style, { position: "absolute", left: "0", top: "0", whiteSpace: "nowrap" });
-    tray.append(el); labels.push({ el, rank, at: new THREE.Vector3(...site(x, y, z)) }); labels.sort((a, b) => b.rank - a.rank);
+  tray.insertAdjacentHTML("beforeend", '<svg style="position:absolute;inset:0;width:100%;height:100%"><path fill="none" stroke="#5b646b"/></svg>');
+  const leader = tray.querySelector("path");
+
+  /** An HTML label at a point in site metres. A higher rank wins when two would overlap. With `must`, it is moved until it is free,
+   *  with a line back to its point: use that for results, warnings and whatever is selected. `node` puts your own element there. */
+  function label(text, x, y, z, { rank = 0, className = "tag3d", must = false, node } = {}) {
+    const el = node || document.createElement("span");
+    if (!node) el.textContent = text, el.className = className; Object.assign(el.style, { position: "absolute", left: "0", top: "0", whiteSpace: "nowrap" });
+    tray.append(el); labels.push({ el, rank: rank + (must ? 1e6 : 0), must, at: new THREE.Vector3(...site(x, y, z)) }); labels.sort((a, b) => b.rank - a.rank);
     return el;
   }
 
   let asked = 0;
   function now() {
     asked = 0;
-    const w = canvas.clientWidth, h = canvas.clientHeight, taken = [], q = new THREE.Vector3();
+    const w = canvas.clientWidth, h = canvas.clientHeight, taken = [], lead = [], q = new THREE.Vector3();
     if (!w || !h) return;
     if (canvas.width !== Math.floor(w * gl.getPixelRatio()) || canvas.height !== Math.floor(h * gl.getPixelRatio())) { gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     gl.render(scene, camera);
     for (const l of labels) {
       q.copy(l.at).project(camera);
-      const bw = l.el.offsetWidth, bh = l.el.offsetHeight, x = (q.x + 1) / 2 * w - bw / 2, y = (1 - q.y) / 2 * h - bh - 4;
-      const free = q.z < 1 && x > 0 && y > 0 && x + bw < w && y + bh < h && !taken.some((t) => x < t[2] + 3 && x + bw > t[0] - 3 && y < t[3] + 3 && y + bh > t[1] - 3);
+      const bw = l.el.offsetWidth, bh = l.el.offsetHeight, px = (q.x + 1) / 2 * w, py = (1 - q.y) / 2 * h, seen = q.z < 1 && px > 0 && px < w && py > 0 && py < h;
+      let x = px - bw / 2, y = py - bh - 4;
+      const fits = () => x > 0 && y > 0 && x + bw < w && y + bh < h && !taken.some((t) => x < t[2] + 3 && x + bw > t[0] - 3 && y < t[3] + 3 && y + bh > t[1] - 3);
+      let free = seen && fits();
+      for (let i = 0; seen && l.must && !free && i < 96; i++) {                // rings of 12 places, each a little further out
+        const r = 34 + 26 * Math.floor(i / 12), a = i * Math.PI / 6; x = px + Math.sin(a) * r * 1.4 - bw / 2; y = py - Math.cos(a) * r - bh / 2; free = fits();
+        if (free) lead.push(`M${px.toFixed(1)} ${py.toFixed(1)}L${(x + bw / 2).toFixed(1)} ${(y + bh / 2).toFixed(1)}`);
+      }
       l.el.style.visibility = free ? "visible" : "hidden"; l.el.style.transform = `translate(${x}px, ${y}px)`;
       if (free) taken.push([x, y, x + bw, y + bh]);
     }
+    leader.setAttribute("d", lead.join(""));
   }
   const draw = () => { asked ||= requestAnimationFrame(now); };
 
-  /** Looks at an object from a compass direction (degrees, 180 is from the south) and an angle above the ground. */
+  /** Looks at an object, or at a list of points in site metres, from a compass direction (degrees, 180 is from the south) and an angle above the ground. */
   function fit(object, from = 200, above = 24) {
-    const box = new THREE.Box3().setFromObject(object), c = box.getCenter(new THREE.Vector3()), a = from * Math.PI / 180, e = above * Math.PI / 180;
-    const dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)), look = new THREE.Matrix4().lookAt(dir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)).transpose();
-    const t = Math.tan(camera.fov * Math.PI / 360), aspect = (canvas.clientWidth || 16) / (canvas.clientHeight || 9);
-    let far = 0;
-    for (let i = 0; i < 8; i++) { const q = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(c).applyMatrix4(look); far = Math.max(far, q.z + Math.max(Math.abs(q.y) / t, Math.abs(q.x) / (t * aspect))); }
-    camera.position.copy(c).addScaledVector(dir, far * 1.08); camera.lookAt(c); draw();
+    const box = new THREE.Box3(), pts = Array.isArray(object) ? object.map((p) => new THREE.Vector3(...site(...p))) : (box.setFromObject(object), [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z)));
+    const c = box.setFromPoints(pts).getCenter(new THREE.Vector3()), a = from * Math.PI / 180, e = above * Math.PI / 180, dir = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
+    const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(right), t = Math.tan(camera.fov * Math.PI / 360), wide = t * (canvas.clientWidth || 16) / (canvas.clientHeight || 9), q = new THREE.Vector3();
+    let far = Math.max(1, box.getSize(q).length() * 2);
+    for (let i = 0; i < 12; i++) {                                            // the nearest place from which everything fits, with the picture centred
+      let l = Infinity, r = -Infinity, lo = Infinity, hi = -Infinity;
+      for (const p of pts) { q.copy(p).sub(c); const z = Math.max(.5, far - q.dot(dir)), x = q.dot(right) / (z * wide), y = q.dot(up) / (z * t); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      c.addScaledVector(right, (l + r) / 2 * far * wide).addScaledVector(up, (lo + hi) / 2 * far * t); far = Math.max(1, far * Math.max((r - l) / 2, (hi - lo) / 2) * 1.1);
+    }
+    camera.position.copy(c).addScaledVector(dir, far); camera.lookAt(c); draw();
     return c;                                               // the point that orbit controls should turn around
   }
   const watch = new ResizeObserver(draw); watch.observe(canvas);

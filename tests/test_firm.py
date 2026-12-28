@@ -655,10 +655,13 @@ class Job(unittest.TestCase):
     def test_3d_guide_reaches_the_people_who_need_it(self):
         for path in [("agents", f"firm-{n}.md") for n in ("frontend", "builder", "reviewer", "ux", "researcher")] + [("skills", "firm", "team.md")]:
             self.assertIn("skills/firm/models.md", repo_file(*path), path)
-        for file in ("models.js", "model-example.html"):
+        for file in ("models.js", "model-example.html", "plant.js", "plant-example.html"):
             self.assertIn(file, repo_file("skills", "firm", "models.md"))
             self.assertTrue(repo_file("skills", "firm", "assets", file))
-        self.assertNotIn("http", repo_file("skills", "firm", "assets", "models.js"))     # the parts load nothing from outside
+        for file in ("models.js", "plant.js"):
+            self.assertNotIn("http", repo_file("skills", "firm", "assets", file))     # the parts load nothing from outside
+        for role in ("frontend", "builder", "reviewer", "ux", "film", "security", "domain"):
+            self.assertRegex(repo_file("agents", f"firm-{role}.md"), "3D view|plant.js", role)
 
     def test_guides_reach_the_people_who_need_them(self):
         for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"], "film.md": ["film", "frontend", "marketing", "ux", "researcher", "reviewer"]}.items():
@@ -673,6 +676,13 @@ class Job(unittest.TestCase):
         if not node or int(subprocess.run([node, "--version"], capture_output=True, text=True).stdout.lstrip("v").split(".")[0]) < 22:
             self.skipTest("The film kit needs Node 22")
         done = subprocess.run([node, "--test", os.path.join(ROOT, "tests", "film_test.mjs")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:])
+
+    def test_plant_view_rules(self):
+        node = shutil.which("node")
+        if not node or int(subprocess.run([node, "--version"], capture_output=True, text=True).stdout.lstrip("v").split(".")[0]) < 22:
+            self.skipTest("The plant rules need Node 22")
+        done = subprocess.run([node, "--test", os.path.join(ROOT, "tests", "plant_test.mjs")], capture_output=True, text=True, timeout=30)
         self.assertEqual(done.returncode, 0, done.stdout[-3000:])
 
     def test_close_colleagues_name_each_other(self):

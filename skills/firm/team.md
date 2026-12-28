@@ -44,7 +44,7 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Marketing or agency work | Marketer; Researcher for the market, Frontend Engineer for pages, UX Adviser for how it lands |
 | Database work | Builder for design and queries; Release Engineer for upgrades, backups and moves |
 | Exchange, wallet or payments | Researcher for the rules first, then Strategist, Builder, Frontend Engineer, Security Reviewer, Release Engineer |
-| Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
+| Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. Domain Engineer too if it shows detectors, gas or other calculated results. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
 | Film, advert, animation, product pictures or photo series | Cinematographer; Marketer for message and channel, Frontend Engineer for a 3D model or page, Researcher for licenses and marking rules, UX Adviser for captions and motion. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/film.md` |
 | Financial model, valuation, risk or trading tool | Financial Analyst; Reviewer for a second calculation; Builder and Frontend Engineer when it becomes an app |
 | Engineering, scientific or safety calculation | Domain Engineer first, then Builder, Reviewer; Security Reviewer when a wrong result is dangerous |
