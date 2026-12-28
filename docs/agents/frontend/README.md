@@ -52,6 +52,8 @@ Open [the five styles](../../../skills/firm/assets/styles.html) or [a complete e
 
 Alex can build detailed models of plants, buildings, machines and sites from a list of positions and sizes, without model files. A plain view always shows what your data really says. Open [the example](../../../skills/firm/assets/model-example.html) through a local web server, for example `python3 -m http.server` in that folder; it loads three.js from the internet. The method is in [the guide](../../../skills/firm/models.md).
 
+Alex can also play back things that move or change over time, such as vehicles, people, heat or wind. Open [the warehouse example](../../../skills/firm/assets/motion-example.html) the same way.
+
 ## How to ask
 
 Use the role or the nickname:

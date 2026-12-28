@@ -44,10 +44,11 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Marketing or agency work | Marketer; Researcher for the market, Frontend Engineer for pages, UX Adviser for how it lands |
 | Database work | Builder for design and queries; Release Engineer for upgrades, backups and moves |
 | Exchange, wallet or payments | Researcher for the rules first, then Strategist, Builder, Frontend Engineer, Security Reviewer, Release Engineer |
-| Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. Domain Engineer too if it shows detectors, gas or other calculated results. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
+| Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. Domain Engineer too if it shows calculated results, and Data and AI Specialist if it shows predictions. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
 | Film, advert, animation, product pictures or photo series | Cinematographer; Marketer for message and channel, Frontend Engineer for a 3D model or page, Researcher for licenses and marking rules, UX Adviser for captions and motion. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/film.md` |
 | Financial model, valuation, risk or trading tool | Financial Analyst; Reviewer for a second calculation; Builder and Frontend Engineer when it becomes an app |
 | Engineering, scientific or safety calculation | Domain Engineer first, then Builder, Reviewer; Security Reviewer when a wrong result is dangerous |
+| Simulation, dynamic model, prediction or live copy of a real thing, in any industry | Domain Engineer for the model, Data and AI Specialist for calibration and the locked test, Builder; Frontend Engineer for playback, Researcher for published cases, Reviewer for a second method. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/simulation.md` |
 | Data or AI product | Data and AI Specialist, Builder; Researcher for models and rules, Reviewer for the locked test |
 | Tender, due diligence or official file | Analyst for the matrix and the files, Researcher for the rules, Financial Analyst for the figures |
 | Reports and research | Researcher, Analyst, Reviewer |

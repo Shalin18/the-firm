@@ -1,6 +1,6 @@
 # Detailed 3D models
 
-How to show a plant, building, warehouse, machine or site as a model that people recognize at a glance, built from code. `assets/models.js` has the parts, `assets/model-example.html` shows them: 7 boxes of data, 8 draw calls. `assets/plant.js` adds what a working plant view needs: detectors, gas, results and changes. `assets/plant-example.html` shows it.
+How to show a plant, building, warehouse, machine or site as a model that people recognize at a glance, built from code. `assets/models.js` has the parts, `assets/model-example.html` shows them: 7 boxes of data, 8 draw calls. `assets/plant.js` adds sensors, results and changes, shown in `assets/plant-example.html`. `assets/motion.js` adds movement and time, shown in `assets/motion-example.html`.
 
 ## Is 3D the right choice?
 
@@ -56,28 +56,32 @@ A shape that is not in the table: collect three pictures of real ones, and write
 - Offer buttons for overview, plan and the main directions, plus zoom. The mouse wheel must not trap someone who is scrolling the page. Everything also works by keyboard, and on a phone.
 - Without WebGL, show a plan drawing or the table, with a sentence that says why.
 
-## Working views: sensors, gas, results and changes
+## Working views: sensors, results, movement and change
 
-For a view in which people decide something, such as fire and gas detection, permits, monitoring or evacuation. Start from `assets/plant.js`.
+For a view in which people decide something, in any industry. Two kits help: `assets/plant.js` for sensors, results and changes, and `assets/motion.js` for things that move or change over time. The calculations behind them are in `simulation.md`.
 
-| Need | How | In `plant.js` |
-|---|---|---|
-| Shape from the name | "Pump" gives a pump, "Pump house" a box, and odd sizes stay boxes | `kindOf` |
-| Shape inside its box | Shrink the finished part to the item's box, whatever the sizes are | `fitInside` |
-| Detector | The head stands exactly at its position. The post beside it is illustrative. Its state is in the words, such as "GD-1, alarm at 11 s", not only in a color | `detector` |
-| Congested area | Frame and pipes inside the box. A pipe that comes within 0.45 m of a detector or leak point is left out | `pipeModule`, `reach` |
-| Scaffold or other change | Tubes and boards in a see-through box in the change color, so nobody takes it for equipment. Removed items stay as a dashed outline | `scaffold` |
-| Invented steel structure | Only on free ground, clear of detectors, leaks, gas and changes. No room means no structure. Hide it when a result or change comes near | `freeSpot` |
-| Gas, heat or smoke | Follows the calculated path and width, in clear steps of one color. It ends where the calculation ends, with words such as "not known beyond 40 m" | `cloud`, `scale` |
-| Results | One mark for each place, showing the worst of all cases there. An unknown result is an error, never "fine". The legend says whether it counts places or cases | `worstAt` |
-| Close-up | Fit the leak and its detectors, from the side where the fewest of them stand behind equipment | `clearestView` |
+| What it is | Examples | How to draw it | In the kits |
+|---|---|---|---|
+| Item with a known type | Pump, conveyor, robot, bed, turbine | Shape from its name, always inside its box. "Pump house" is no pump. Add the words of your field. Odd sizes stay boxes | `kindOf`, `fitInside` |
+| Sensor | Gas detector, camera, thermometer, strain gauge | Exactly at its position. Its state is in the words, such as "T-4, 81 °C, above limit", not only in a color | `detector`, `label` |
+| Something that spreads along a path | Gas, smoke, spray, a dose | Calculated path and width, in clear steps of one color. It ends where the calculation ends, with words such as "not known beyond 40 m" | `cloud`, `scale` |
+| A value across a floor or area | Heat, noise, crowding, water depth, light | Colored squares. A square without a value stays empty | `field`, `scale` |
+| Something that moves | Robots, trucks, people, ships, crane loads | Along its recorded or calculated track. Not drawn where its place is unknown | `track`, `movers` |
+| A direction with a size | Wind, water flow, force | Arrows, with the scale in the legend | `arrows` |
+| Movement too small to see | Bridge, tower, machine frame | Drawn larger, with the factor on the page | `bend` |
+| Crowded area | Pipe module, plant room, cable duct | Frame and pipes inside the box. A part that comes too close to a sensor or source is left out | `pipeModule`, `reach` |
+| A change | Scaffold, new wall, moved machine | See-through box in the change color, with a label. Draw removed items as a dashed outline | `scaffold` for scaffolds |
+| Invented surroundings | Steel structure, racks, trees | Only on free ground, clear of everything real and of every result. No room means none | `freeSpot` |
+| Results | Alarms missed, rooms too hot, late orders | One mark for each place, showing the worst of all cases there. An unknown result is an error, never "fine". The legend says whether it counts places or cases | `worstAt` |
+| Close-up | The leak and its detectors, a queue, a cracked beam | From the side where the fewest of them stand behind something | `clearestView` |
 
 - **Labels that matter** use `must: true`: they move until they are free, with a line back to their point. Quiet labels give way.
-- **The switch between "Detailed" and "As calculated"** keeps its choice from screen to screen. The line below it changes too: "Shapes, pipes and the steel structure are illustrative. The calculation uses the boxes." or "These are the boxes that the calculation uses."
-- **Directions:** a small cube with TOP, N, E, S and W shows where north is, and turns the view when clicked. Give the same directions as buttons for the keyboard.
+- **The switch between "Detailed" and "As calculated"** keeps its choice from screen to screen, and the line below it says what is shown, such as "The shapes are illustrative. The calculation uses the boxes."
+- **Time** gets a slider, a play button, the time in words, and the speed of playback. Nothing starts by itself. Options are compared at the same moment.
+- **Directions:** a small cube or a row of buttons with top, north, east, south and west. It also works by keyboard.
 - **Placing something by clicking** also works by typing the position, and shows the position while the pointer moves. Escape cancels.
 - **On a phone,** the legends stand below the picture, never on top of it.
-- **None of this is a calculation.** The view draws results that the Domain Engineer's tested code produced, and says so when one is missing.
+- **None of this is a calculation.** The view draws results that tested code produced, and says so when one is missing.
 
 ## Keep it fast
 
@@ -93,7 +97,7 @@ For a view in which people decide something, such as fire and gas detection, per
 |---|---|
 | Frontend Engineer (Alex) | Builds the model and the view |
 | Cinematographer (Gordon) | Films and still pictures from the finished model: shots, light, camera, export |
-| Domain Engineer (Sheila) | Which positions, limits, units and result words the view must show, where the calculation stops, and what may only be called advisory |
+| Domain Engineer (Sheila) | Which positions, limits, units and result words the view must show, and where the calculation stops. The model behind it follows `simulation.md` |
 | Builder (Benjamin) | Delivers clean items: name, type, position, size and unit, checked for overlaps and swapped axes. Keeps calculations on the plain shapes |
 | Researcher (Mike) | Real sizes, typical layouts and reference pictures, with sources |
 | UX Adviser (Donna) | What the view must answer, and whether a plan or table would do it better |
@@ -106,7 +110,7 @@ Take pictures at phone and desktop width from the overview, the plan and one low
 
 For a working view, also check by script, not only by eye:
 
-- Every drawn item lies inside its box, and no illustrative part comes within its clearance of a detector or leak point.
+- Every drawn item lies inside its box, and no illustrative part comes too close to a sensor, a source or a result.
 - From many directions and at both widths, no two visible labels overlap, and every label that matters is visible while its point is in the picture.
 - The marks and the legend's counts match the results in the data, unknown ones included.
-- The gas has the same length, width and values as the calculated path.
+- What spreads or moves has the same place, size and value as the calculation at five chosen times, and nothing is drawn where nothing is known.

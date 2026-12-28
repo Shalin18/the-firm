@@ -18,6 +18,7 @@ Checks the data first, locks away a test set, and keeps a model only if it beats
 | Data quality | Find missing, repeated and impossible values, and say what they do to the result |
 | Document extraction | Read fields from invoices, drawings or forms, with precision and recall for each field |
 | Prediction | Predict failures, demand or churn, compared with a simple rule |
+| Simulation | Calibrate a model on measurements, and test it on others |
 | AI features | Compare models for quality, cost and time on the same examples |
 | Search and assistants | Test whether answers are supported by the documents |
 | In use | Notice when new data no longer looks like the data it was built on |

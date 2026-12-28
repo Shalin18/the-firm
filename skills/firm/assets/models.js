@@ -14,16 +14,15 @@
 export const site = (x, y, z = 0) => [x, z, -y];          // site metres to three.js axes
 
 export function parts(THREE) {
-  const UP = new THREE.Vector3(0, 1, 0), v = (p) => new THREE.Vector3(...site(...p));
+  /** Makes a part of the right length, turns it from a to b, and puts it in the middle. A beam keeps its height upright. */
   const between = (make) => (a, b, ...size) => {
-    const A = v(a), B = v(b), d = B.clone().sub(A), g = make(d.length(), ...size);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()));
-    return g.translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2);
+    const from = new THREE.Vector3(...site(...a)), way = new THREE.Vector3(...site(...b)).sub(from);
+    return make(way.length(), ...size).rotateX(Math.PI / 2).lookAt(way).translate(...from.addScaledVector(way, .5).toArray());
   };
   /** A round pipe and a square beam between two points. */
   const pipe = between((l, r, sides = 16) => new THREE.CylinderGeometry(r, r, l, sides));
   const beam = between((l, w, h = w) => new THREE.BoxGeometry(w, l, h));
-  const block = (x0, y0, z0, x1, y1, z1) => new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0).translate((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2);
+  const block = (x0, y0, z0, x1, y1, z1) => { const low = site(x0, y0, z0), high = site(x1, y1, z1); return new THREE.BoxGeometry(...low.map((c, i) => Math.abs(high[i] - c))).translate(...low.map((c, i) => c + (high[i] - c) / 2)); };
   const ball = (c, r, squash = [1, 1, 1]) => new THREE.SphereGeometry(r, 28, 18).scale(squash[0], squash[2], squash[1]).translate(...site(...c));
   const hoop = (c, r, bar, from = 0, arc = Math.PI * 2) => new THREE.TorusGeometry(r, bar, 6, 36, arc).rotateX(-Math.PI / 2).rotateY(from).translate(...site(...c));
   const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -239,5 +238,7 @@ export function stage(THREE, canvas, { extent, back = 0xffffff, sky = 0xffffff, 
     return c;                                               // the point that orbit controls should turn around
   }
   const watch = new ResizeObserver(draw); watch.observe(canvas);
-  return { gl, scene, camera, label, draw, fit, dispose() { watch.disconnect(); cancelAnimationFrame(asked); tray.remove(); scene.environment?.dispose(); gl.dispose(); } };
+  /** Moves a label with the thing it names. Call draw() afterwards. */
+  const move = (el, x, y, z) => labels.find((l) => l.el === el)?.at.set(...site(x, y, z));
+  return { gl, scene, camera, label, move, draw, fit, dispose() { watch.disconnect(); cancelAnimationFrame(asked); tray.remove(); scene.environment?.dispose(); gl.dispose(); } };
 }

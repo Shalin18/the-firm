@@ -18,6 +18,7 @@ Writes the calculation sheet before the building starts, with sources, units, li
 | Engineering | Set out the formulas, limits and worked cases for a pressure, structural or electrical calculation |
 | Safety | Find where a tool could make a situation look safer than it is |
 | Science | Check a method against published data, with the allowed difference fixed beforehand |
+| Simulation | Choose and prove a model of a tank, a warehouse, a building, a bridge or an epidemic, with [the guide](../../../skills/firm/simulation.md) and [tested calculations](../../../skills/firm/assets/simulation.py) |
 | Standards | Find which standard applies, which edition, and what it really asks for |
 | Units | Trace units and conversions through a calculation |
 | Existing tools | Show for which range of inputs a spreadsheet or program can be trusted |

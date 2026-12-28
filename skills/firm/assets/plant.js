@@ -1,5 +1,6 @@
-/* What a working plant view needs on top of models.js: more equipment, detectors, scaffolds, clouds with a color scale,
- * results at points, and the rules that keep invented detail away from real things. Use it for any site with sensors and results.
+/* What a working view of a site needs on top of models.js: more equipment, sensors, scaffolds, clouds with a color scale, results at
+ * points, and the rules that keep invented detail away from real things. It fits any site with sensors and results: a plant, a
+ * building, a mine, a farm. For things that move or change over time, add motion.js.
  *
  *   import { kindOf, freeSpot, reach, scale, worstAt, clearestView, plantParts, cloud } from "./plant.js";
  *
@@ -9,16 +10,19 @@ const range = (n) => Array.from({ length: n }, (_, i) => i), clamp = (v, a = 0, 
 
 // ------------------------------------------------------------------ rules, without any drawing
 
-const KINDS = [[/pipe ?rack/i, "rack"], [/exchanger|cooler/i, "exchanger"], [/compressor/i, "compressor"], [/pump/i, "pump"], [/column|tower|stripper|absorber/i, "column"], [/separator|vessel|drum/i, "vessel"]];
-const PLAIN = /building|house|shelter|room|cabin|panel|platform|foundation|pit\b|wall/i;
-/** The shape that an item's stated type or name allows, or null for a clean box. "Pump house" is no pump, and odd sizes stay boxes. */
-export function kindOf(item) {
-  const name = String(item.type ?? item.name ?? ""), a = item.x1 - item.x0, b = item.y1 - item.y0, long = Math.max(a, b), wide = Math.min(a, b), high = item.z1 - item.z0;
-  if (!name || PLAIN.test(name) || !(Math.min(long, wide, high) >= .4)) return null;
-  const kind = KINDS.find(([test]) => test.test(name))?.[1] ?? null;
-  if (kind === "column" || (kind === "vessel" && high > 1.5 * long)) return high >= 1.5 * wide && wide >= .8 ? "column" : null;
-  if (kind === "rack") return long > 2 * wide && high >= 1.5 ? kind : null;
-  return kind && high <= 2 * long ? kind : null;
+const WORDS = { rack: ["pipe rack", "piperack"], exchanger: ["exchanger", "cooler", "condenser"], compressor: ["compressor", "blower"], pump: ["pump"], column: ["column", "tower", "stripper", "absorber"], vessel: ["vessel", "separator", "drum", "tank"] };
+const NOT = ["building", "house", "shelter", "room", "cabin", "panel", "platform", "foundation", "wall", "pit"];
+const FITS = { column: ({ wide, high }) => high >= 1.5 * wide && wide >= .8, rack: ({ long, wide, high }) => long > 2 * wide && high >= 1.5, any: ({ long, high }) => high <= 2 * long };
+/** The shape that an item's stated type or name allows, or null for a clean box. "Pump house" is no pump, and odd sizes stay boxes.
+ *  `more` adds the words of your own field, such as { conveyor: ["conveyor", "belt"], robot: ["agv", "robot"] }; they are tried first. */
+export function kindOf(item, more = {}) {
+  const name = ` ${String(item.type ?? item.name ?? "").toLowerCase()} `, sides = [item.x1 - item.x0, item.y1 - item.y0], size = { long: Math.max(...sides), wide: Math.min(...sides), high: item.z1 - item.z0 };
+  const has = (words) => words.some((w) => new RegExp(`[^a-z]${w}s?[^a-z]`).test(name)), first = (list) => Object.keys(list).find((k) => has(list[k])) ?? null;
+  if (!Object.values(size).every((v) => v > 0)) return null;
+  const own = first(more); if (own) return own;
+  if (has(NOT) || Math.min(...Object.values(size)) < .4) return null;
+  let kind = first(WORDS); if (kind === "vessel" && size.high > 1.5 * size.long) kind = "column";
+  return kind && (FITS[kind] ?? FITS.any)(size) ? kind : null;
 }
 
 /** Distance from a point to the line between a and b. */
@@ -39,10 +43,11 @@ export function freeSpot(extent, items, keep, w, d, gap = .8) {
   return best;
 }
 
-/** One color from light to dark in clear steps, for gas, heat or load. A value that is not a number gets no color. */
-export function scale({ min = 0, max = 100, steps = 10, unit = "%", limit = null, title = "" } = {}) {
-  const stops = [[191, 217, 242], [91, 155, 216], [30, 76, 122]];
-  const color = (i) => { const f = i / (steps - 1) * 2, k = Math.min(1, Math.floor(f)); return stops[k].map((c, j) => Math.round(c + (stops[k + 1][j] - c) * (f - k))); };
+/** One color from light to dark in clear steps, for gas, heat, load, noise or waiting time. A value that is not a number gets no color.
+ *  `tones` are red, green and blue from light to dark; give your product's own. */
+export function scale({ min = 0, max = 100, steps = 10, unit = "%", limit = null, title = "", tones = [[238, 226, 203], [196, 128, 84], [92, 42, 58]] } = {}) {
+  if (!(max > min) || !(steps >= 1)) throw new Error("A scale needs a max above its min, and at least one step");
+  const color = (i) => { const place = i * (tones.length - 1) / Math.max(1, steps - 1), low = Math.min(tones.length - 2, Math.trunc(place)), part = place - low; return [0, 1, 2].map((c) => Math.round((1 - part) * tones[low][c] + part * tones[low + 1][c])); };
   const band = (v) => Number.isFinite(v) ? clamp(Math.floor((v - min) / (max - min) * steps), 0, steps - 1) : null;
   const at = (v) => clamp((v - min) / (max - min)) * 100;
   /** The legend, with the limit marked, as an element. */
@@ -50,7 +55,7 @@ export function scale({ min = 0, max = 100, steps = 10, unit = "%", limit = null
     const el = (tag, css, ...kids) => { const e = document.createElement(tag); e.style.cssText = css; e.append(...kids); return e; };
     const bar = el("div", "position:relative;display:flex;height:14px", ...range(steps).map((i) => el("i", `flex:1;background:rgb(${color(i)})`)));
     if (limit !== null) bar.append(el("b", `position:absolute;top:-3px;bottom:-3px;width:2px;background:#16181d;left:${at(limit)}%`));
-    return el("div", "min-width:190px", el("strong", "display:block;margin-bottom:6px", title ? `${title}, ${unit}` : unit), bar, el("div", "display:flex;justify-content:space-between;gap:16px", el("span", "", `${min}`), el("span", "", `${max} or more`)), ...(limit === null ? [] : [el("span", "", `Line: limit ${limit} ${unit}`)]));
+    return el("div", "min-width:190px", el("strong", "display:block;margin-bottom:6px", title ? `${title}, ${unit}` : unit), bar, el("div", "display:flex;justify-content:space-between;gap:16px", el("span", "", min === 0 ? "0" : `${min} or less`), el("span", "", `${max} or more`)), ...(limit === null ? [] : [el("span", "", `Line: limit ${limit} ${unit}`)]));
   }
   return { band, color, css: (v) => { const b = band(v); return b === null ? null : `rgb(${color(b)})`; }, legend, steps, limit };
 }
@@ -128,14 +133,16 @@ export function plantParts(THREE, p) {
 
   /** Tubes and boards inside the box of a scaffold, so that nobody takes it for equipment. */
   function scaffold(b, clear = () => true) {
-    const r = .03, nx = Math.max(1, Math.round((b.x1 - b.x0) / 2)), ny = Math.max(1, Math.round((b.y1 - b.y0) / 1.5)), X = range(nx + 1).map((i) => b.x0 + r + (b.x1 - b.x0 - 2 * r) * i / nx), Y = range(ny + 1).map((i) => b.y0 + r + (b.y1 - b.y0 - 2 * r) * i / ny), steel = [], boards = [];
-    const bar = (a, c) => { if (clear(a, c, r)) steel.push(pipe(a, c, r, 8)); };
-    for (const x of X) for (const y of Y) bar([x, y, b.z0], [x, y, b.z1]);
-    for (let z = b.z0 + 2; z <= b.z1 + .01; z += 2) {
-      const h = Math.min(z, b.z1 - r); for (const y of Y) bar([X[0], y, h], [X.at(-1), y, h]); for (const x of X) bar([x, Y[0], h], [x, Y.at(-1), h]);
-      if (h + .1 < b.z1 - .8) for (let y = b.y0 + .14; y < b.y1 - .1; y += .26) if (clear([X[0], y, h + .07], [X.at(-1), y, h + .07], .12)) boards.push(block(X[0], y - .11, h + .05, X.at(-1), y + .11, h + .09));
+    const wide = [b.x1 - b.x0, b.y1 - b.y0], bays = [Math.ceil(wide[0] / 2.5), Math.ceil(wide[1] / 1.5)], tube = .028, steel = [], boards = [], lift = 2;
+    const at = (i, j, z) => [b.x0 + tube + (wide[0] - 2 * tube) * i / bays[0], b.y0 + tube + (wide[1] - 2 * tube) * j / bays[1], z], add = (from, to) => { if (clear(from, to, tube)) steel.push(pipe(from, to, tube, 8)); };
+    for (const i of range(bays[0] + 1)) for (const j of range(bays[1] + 1)) add(at(i, j, b.z0), at(i, j, b.z1));
+    for (const n of range(Math.max(1, Math.floor((b.z1 - b.z0) / lift)))) {
+      const z = Math.min(b.z0 + (n + 1) * lift, b.z1 - tube);
+      for (const j of range(bays[1] + 1)) add(at(0, j, z), at(bays[0], j, z)); for (const i of range(bays[0] + 1)) add(at(i, 0, z), at(i, bays[1], z));
+      if (z > b.z1 - 1) continue;                                                  // boards only where a person can stand
+      const rows = Math.max(1, Math.floor(wide[1] / .3)); for (const k of range(rows)) { const y = b.y0 + wide[1] * (k + .5) / rows, from = [b.x0 + .02, y, z + .06], to = [b.x1 - .02, y, z + .06]; if (clear(from, to, .15)) boards.push(block(from[0], y - .13, z + .04, to[0], y + .13, z + .08)); }
     }
-    for (const y of [Y[0], Y.at(-1)]) bar([X[0], y, b.z0], [X[1], y, Math.min(b.z1, b.z0 + 2)]);
+    add(at(0, 0, b.z0), at(1, 0, Math.min(b.z1, b.z0 + lift)));
     return fitInside({ steel, boards }, b);
   }
 
@@ -153,22 +160,22 @@ export function plantParts(THREE, p) {
   return { exchanger, compressor, detector, scaffold, pipeModule, fitInside, stand };
 }
 
-/** A cloud along a calculated path: [{ x, y, z, radius, value, t }]. It ends where the calculation ends and breaks where a value is missing.
- *  until(t) shows the part that has arrived by then. */
-export function cloud(THREE, path, colors, { sides = 20, opacity = [.34, .64] } = {}) {
-  const at = path.map((q) => new THREE.Vector3(q.x, q.z, -q.y)), rings = [], pos = [], col = [], idx = [], times = [], side = new THREE.Vector3(), up = new THREE.Vector3(), dir = new THREE.Vector3(), q = new THREE.Vector3(), c = new THREE.Color();
+/** A cloud along a calculated path: [{ x, y, z, radius, value, t }]. It is a row of open cones, one for each step of the path. It
+ *  ends where the calculation ends and leaves a gap where a value is missing. until(t) shows the part that has arrived by then. */
+export function cloud(THREE, path, colors, { sides = 20, clear = .7, faint = .35 } = {}) {
   if (path.length < 2) throw new Error("A cloud needs at least two points");
-  at.forEach((o, i) => {
-    dir.copy(at[Math.min(i + 1, at.length - 1)]).sub(at[Math.max(i - 1, 0)]).normalize(); side.set(-dir.z, 0, dir.x); if (side.lengthSq() < 1e-6) side.set(1, 0, 0); side.normalize(); up.crossVectors(dir, side);
-    rings.push(range(sides + 1).map((k) => { const a = k / sides * Math.PI * 2; q.copy(o).addScaledVector(side, Math.cos(a) * path[i].radius).addScaledVector(up, Math.sin(a) * path[i].radius); return [q.x, Math.max(.02, q.y), q.z]; }).flat());
-  });
-  for (let i = 1; i < path.length; i++) {
-    const band = colors.band((path[i - 1].value + path[i].value) / 2); if (band === null) continue;
-    const [r, g, b] = colors.color(band), n = pos.length / 3; c.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); pos.push(...rings[i - 1], ...rings[i]);
-    for (let k = 0; k < 2 * (sides + 1); k++) col.push(c.r, c.g, c.b, opacity[0] + (opacity[1] - opacity[0]) * band / (colors.steps - 1));
-    for (let k = 0; k < sides; k++) { const a = n + k, d = a + sides + 1; idx.push(a, d, a + 1, a + 1, d, d + 1); } times.push(path[i].t ?? 0);
+  const place = [], paint = [], order = [], arrived = [], tint = new THREE.Color();
+  for (const [i, end] of path.entries()) {
+    const start = path[i - 1]; if (!start || ![start, end].every((q) => ["x", "y", "z", "radius", "value"].every((k) => Number.isFinite(q[k])))) continue;
+    const step = colors.band((start.value + end.value) / 2); if (step === null) continue;
+    const a = new THREE.Vector3(start.x, start.z, -start.y), way = new THREE.Vector3(end.x, end.z, -end.y).sub(a), length = way.length(); if (!length) continue;
+    const cone = new THREE.CylinderGeometry(end.radius, start.radius, length, sides, 1, true).rotateX(Math.PI / 2).lookAt(way).translate(...a.addScaledVector(way, .5).toArray());
+    const spots = cone.attributes.position, first = place.length / 3; tint.setStyle(`rgb(${colors.color(step)})`);
+    for (const k of range(spots.count)) { place.push(spots.getX(k), Math.max(.03, spots.getY(k)), spots.getZ(k)); paint.push(tint.r, tint.g, tint.b, faint + (clear - faint) * step / Math.max(1, colors.steps - 1)); }
+    for (const k of cone.index.array) order.push(first + k);
+    arrived.push({ t: end.t ?? 0, count: order.length }); cone.dispose();
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
-  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); mesh.renderOrder = 4;
-  return { mesh, until(t) { g.setDrawRange(0, times.filter((v) => v <= t).length * sides * 6); }, dispose() { g.dispose(); mesh.material.dispose(); mesh.removeFromParent(); } };
+  const g = new THREE.BufferGeometry().setIndex(order); g.setAttribute("position", new THREE.Float32BufferAttribute(place, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(paint, 4));
+  const mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })); mesh.renderOrder = 3;
+  return { mesh, until(t) { g.setDrawRange(0, arrived.reduce((n, s) => s.t <= t ? s.count : n, 0)); }, dispose() { mesh.removeFromParent(); mesh.material.dispose(); g.dispose(); } };
 }

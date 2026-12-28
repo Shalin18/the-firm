@@ -655,16 +655,20 @@ class Job(unittest.TestCase):
     def test_3d_guide_reaches_the_people_who_need_it(self):
         for path in [("agents", f"firm-{n}.md") for n in ("frontend", "builder", "reviewer", "ux", "researcher")] + [("skills", "firm", "team.md")]:
             self.assertIn("skills/firm/models.md", repo_file(*path), path)
-        for file in ("models.js", "model-example.html", "plant.js", "plant-example.html"):
+        for file in ("models.js", "model-example.html", "plant.js", "plant-example.html", "motion.js", "motion-example.html"):
             self.assertIn(file, repo_file("skills", "firm", "models.md"))
             self.assertTrue(repo_file("skills", "firm", "assets", file))
-        for file in ("models.js", "plant.js"):
+        for file in ("models.js", "plant.js", "motion.js"):
             self.assertNotIn("http", repo_file("skills", "firm", "assets", file))     # the parts load nothing from outside
         for role in ("frontend", "builder", "reviewer", "ux", "film", "security", "domain"):
             self.assertRegex(repo_file("agents", f"firm-{role}.md"), "3D view|plant.js", role)
+        page = repo_file("skills", "firm", "simulation.md")
+        for name in ("simulation.py", "motion.js", "motion-example.html", "motion-example.py"):
+            self.assertIn(name, page)
+            self.assertTrue(repo_file("skills", "firm", "assets", name))
 
     def test_guides_reach_the_people_who_need_them(self):
-        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"], "film.md": ["film", "frontend", "marketing", "ux", "researcher", "reviewer"]}.items():
+        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"], "simulation.md": ["domain", "data", "builder", "reviewer", "researcher", "planner"], "film.md": ["film", "frontend", "marketing", "ux", "researcher", "reviewer"]}.items():
             self.assertGreater(len(repo_file("skills", "firm", guide)), 1000)
             for who in people:
                 self.assertIn("skills/firm/" + guide, repo_file("agents", f"firm-{who}.md"), who)
