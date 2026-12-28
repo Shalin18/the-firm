@@ -29,6 +29,7 @@ ROLES = {
     "lead": ("Lead", "Jessica"), "builder": ("Builder", "Benjamin"), "researcher": ("Researcher", "Mike"),
     "analyst": ("Analyst", "Rachel"), "strategist": ("Strategist", "Harvey"), "ux": ("UX Adviser", "Donna"),
     "planner": ("Planner", "Katrina"), "frontend": ("Frontend Engineer", "Alex"), "release": ("Release Engineer", "Ray"), "marketing": ("Marketer", "Robert"),
+    "finance": ("Financial Analyst", "Stu"), "domain": ("Domain Engineer", "Sheila"), "data": ("Data and AI Specialist", "Lola"),
     "reviewer": ("Reviewer", "Louis"), "security": ("Security Reviewer", "Samantha"),
 }
 MODELS = ("auto", "session", "haiku", "sonnet", "opus")

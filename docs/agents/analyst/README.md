@@ -16,7 +16,8 @@ Sets the structure first, ties each claim to evidence and writes for the person 
 | Area | Example tasks |
 |---|---|
 | Business | Write a report, proposal, business case or board summary |
-| Finance | Explain a set of accounts, compare budgets, describe what drives the numbers |
+| Finished files | Word, PDF, Excel or PowerPoint, ready to send, and a requirement matrix for a tender |
+| Finance | Explain a set of accounts or compare budgets in words. Models belong to the [Financial Analyst](../finance/README.md) |
 | Law | Summarise a contract, compare two versions, list obligations and dates for a lawyer to check |
 | Research | Structure a literature review, methods section or grant application |
 | Operations | Write a procedure, policy, handbook or incident report |

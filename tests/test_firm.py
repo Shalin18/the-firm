@@ -9,7 +9,13 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import firm as team  # noqa: E402
 import guard  # noqa: E402
+
+
+def repo_file(*path):
+    with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+        return f.read()
 
 CWD = "/Users/someone/project"
 
@@ -646,13 +652,30 @@ class Job(unittest.TestCase):
         self.assertEqual((seen.count("/gone"), seen.count("/away")), (1, 1))
 
     def test_3d_guide_reaches_the_people_who_need_it(self):
-        read = lambda *path: open(os.path.join(ROOT, *path), encoding="utf-8").read()
         for path in [("agents", f"firm-{n}.md") for n in ("frontend", "builder", "reviewer", "ux", "researcher")] + [("skills", "firm", "team.md")]:
-            self.assertIn("skills/firm/models.md", read(*path), path)
+            self.assertIn("skills/firm/models.md", repo_file(*path), path)
         for file in ("models.js", "model-example.html"):
-            self.assertIn(file, read("skills", "firm", "models.md"))
-            self.assertTrue(read("skills", "firm", "assets", file))
-        self.assertNotIn("http", read("skills", "firm", "assets", "models.js"))     # the parts load nothing from outside
+            self.assertIn(file, repo_file("skills", "firm", "models.md"))
+            self.assertTrue(repo_file("skills", "firm", "assets", file))
+        self.assertNotIn("http", repo_file("skills", "firm", "assets", "models.js"))     # the parts load nothing from outside
+
+    def test_guides_reach_the_people_who_need_them(self):
+        for guide, people in {"finance.md": ["finance"], "validation.md": ["domain", "reviewer"], "files.md": ["analyst", "finance"]}.items():
+            self.assertGreater(len(repo_file("skills", "firm", guide)), 1000)
+            for who in people:
+                self.assertIn("skills/firm/" + guide, repo_file("agents", f"firm-{who}.md"), who)
+
+    def test_everyone_on_the_team_is_complete(self):
+        names = [nickname for _, nickname in team.ROLES.values()]
+        self.assertEqual(len(names), len(set(names)))
+        for key, (role, nickname) in team.ROLES.items():
+            if key == "lead":
+                continue
+            who = f"{role} ({nickname})"
+            self.assertIn(who, repo_file("agents", f"firm-{key}.md"))
+            self.assertIn(f"| {who} | `firm-{key}` |", repo_file("skills", "firm", "team.md"))
+            self.assertIn(who, repo_file("README.md"))
+            self.assertIn(who, repo_file("docs", "agents", key, "README.md"))
 
     def test_everyone_works_lean(self):
         for name in os.listdir(os.path.join(ROOT, "agents")):

@@ -28,6 +28,9 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Frontend Engineer (Alex) | `firm-frontend` | auto | The look and code of pages, apps and dashboards |
 | Release Engineer (Ray) | `firm-release` | auto | Getting software live safely: deployment, backups, monitoring, undoing a release |
 | Marketer (Robert) | `firm-marketing` | auto | Positioning, campaigns, copy, search, email, social media, measuring results |
+| Financial Analyst (Stu) | `firm-finance` | auto | Statements, ratios, DCF, LBO, risk models, regression, Monte Carlo, distributions, forecasts |
+| Domain Engineer (Sheila) | `firm-domain` | auto | Formulas, standards, units, valid ranges and proof for technical calculations. Before the building starts |
+| Data and AI Specialist (Lola) | `firm-data` | auto | Data quality, test sets, machine learning, document extraction, AI features and their measured accuracy |
 | Reviewer (Louis) | `firm-reviewer` | auto | Review and final testing of finished work |
 | Security Reviewer (Samantha) | `firm-security` | auto | Attacking work that must not fail. Also speed and reliability, when the brief asks |
 
@@ -41,6 +44,10 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Database work | Builder for design and queries; Release Engineer for upgrades, backups and moves |
 | Exchange, wallet or payments | Researcher for the rules first, then Strategist, Builder, Frontend Engineer, Security Reviewer, Release Engineer |
 | Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
+| Financial model, valuation, risk or trading tool | Financial Analyst; Reviewer for a second calculation; Builder and Frontend Engineer when it becomes an app |
+| Engineering, scientific or safety calculation | Domain Engineer first, then Builder, Reviewer; Security Reviewer when a wrong result is dangerous |
+| Data or AI product | Data and AI Specialist, Builder; Researcher for models and rules, Reviewer for the locked test |
+| Tender, due diligence or official file | Analyst for the matrix and the files, Researcher for the rules, Financial Analyst for the figures |
 | Reports and research | Researcher, Analyst, Reviewer |
 
 The user may call anyone by role, nickname or agent type, in any case. When the user names someone, use that person. In your messages, write the role with the nickname in brackets the first time, then either one. The user's saved settings, when shown above their request, override the nicknames and models in this table.

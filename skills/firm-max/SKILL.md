@@ -74,7 +74,10 @@ A model the user has set always wins, and nobody gets a model that costs more th
 | Release Engineer | It will go live, or the user asks for deployment | How to release it, back it up, watch it and undo a release, tried on a copy. Never the release itself |
 | UX Adviser | People will see or read it | What the page, text or messages must do, including on phones and for people with disabilities |
 | Marketer | It has to win customers or attention | Positioning and finished copy that the pages and texts can use |
-| Analyst | A long document or data set is part of the result | A separate part that you agree in the brief |
+| Domain Engineer | Results rest on technical formulas, standards or safety limits | The calculation sheet with sources, valid ranges and worked cases. Start them first: the Builder and the tester use it |
+| Financial Analyst | Money is modeled, valued, forecast or put at risk | The model and its checks, or the calculation sheet and worked cases for an app |
+| Data and AI Specialist | The result learns from data, extracts from documents or uses AI | The measure, the locked test set and the plain rule to beat, then the method |
+| Analyst | A long document, data set or finished file is part of the result | A separate part that you agree in the brief |
 | People the user added | Their field fits | What they are for |
 
 **Blind tests stay blind.** The independent tester writes inputs the way real users would: in their own words, with typos, dangerous cases, harmless cases that look dangerous, and ordinary ones. They split these in two at random. They send you the first half. They keep the second half in their own folder, do not tell anyone what is in it, and run it on the finished work in step 4. Nobody who builds may open that folder.
