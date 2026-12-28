@@ -40,6 +40,7 @@ Agent types carry the plugin's prefix: `firm-builder` below is `the-firm:firm-bu
 | Marketing or agency work | Marketer; Researcher for the market, Frontend Engineer for pages, UX Adviser for how it lands |
 | Database work | Builder for design and queries; Release Engineer for upgrades, backups and moves |
 | Exchange, wallet or payments | Researcher for the rules first, then Strategist, Builder, Frontend Engineer, Security Reviewer, Release Engineer |
+| Plant, building, machine or site in 3D | Frontend Engineer for the model, Builder for clean positions and sizes, Reviewer to compare it with the source. They follow `${CLAUDE_PLUGIN_ROOT}/skills/firm/models.md` |
 | Reports and research | Researcher, Analyst, Reviewer |
 
 The user may call anyone by role, nickname or agent type, in any case. When the user names someone, use that person. In your messages, write the role with the nickname in brackets the first time, then either one. The user's saved settings, when shown above their request, override the nicknames and models in this table.

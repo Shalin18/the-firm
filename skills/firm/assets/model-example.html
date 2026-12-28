@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example: a detailed 3D model from code</title>
+<!-- This example loads three.js from a public server. In a product, keep a copy in the project. -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.177.0/build/three.module.min.js" } }</script>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1c2226; background: #fff; }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+  h1 { margin: 0 0 4px; font-size: 24px; } p { margin: 0 0 16px; max-width: 70ch; color: #535d65; }
+  .view { position: relative; height: min(70vh, 680px); border: 1px solid #d8dde1; } canvas { display: block; width: 100%; height: 100%; }
+  .tag3d { padding: 1px 6px; background: #fff; border: 1px solid #cfd5d9; border-radius: 3px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; } button { min-height: 44px; padding: 0 14px; border: 1px solid #aeb7bd; border-radius: 3px; background: #fff; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #1c2226; color: #fff; } button:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Example plant</h1>
+  <p>Invented. Every shape is built from a short list of boxes and sizes. The pipes, rails and ladders are illustrative; “As measured” shows only the boxes in the data.</p>
+  <div class="bar"><button id="full" aria-pressed="true">Detailed</button><button id="plain" aria-pressed="false">As measured</button><button data-from="180">From the south</button><button data-from="90">From the east</button><button data-from="200">Overview</button></div>
+  <div class="view"><canvas role="img" aria-label="Example plant with two vessels, a column, two pumps, a pipe rack and a steel structure"></canvas></div>
+  <p id="fault" role="status"></p>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { parts, Model, stage } from "./models.js";
+// The data. Everything below is drawn from it.
+const items = [
+  { tag: "V-1", kind: "vessel", x0: 3, y0: 13, z0: 0, x1: 8, y1: 15.2, z1: 3 }, { tag: "V-2", kind: "vessel", x0: 3, y0: 9, z0: 0, x1: 8, y1: 11.2, z1: 3 },
+  { tag: "C-1", kind: "column", x0: 20, y0: 12, z0: 0, x1: 22, y1: 14, z1: 14 }, { tag: "P-1", kind: "pump", x0: 11, y0: 6.5, z0: 0, x1: 13, y1: 7.4, z1: 1.2 }, { tag: "P-2", kind: "pump", x0: 15, y0: 6.5, z0: 0, x1: 17, y1: 7.4, z1: 1.2 },
+  { tag: "S-1", kind: "frame", x0: 11, y0: 10, z0: 0, x1: 18, y1: 15, z1: 7 }, { tag: "R-1", kind: "rack", x0: 1, y0: 2, z0: 0, x1: 27, y1: 4.4, z1: 5 },
+];
+const paint = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness, side: THREE.DoubleSide });
+const looks = { paint: paint("#e9ecee", .2, .5), steel: paint("#858e98", .6, .45), deck: paint("#aab1b9", .5, .6), gas: paint("#e0ad1c", .2, .5), water: paint("#c8453a", .2, .5), process: paint("#9aa3ab", .5, .4), plain: paint("#d5dade", 0, .8) };
+const canvas = document.querySelector("canvas");
+try {
+  const p = parts(THREE), full = new Model(THREE), plain = new Model(THREE), view = stage(THREE, canvas, { extent: { x0: 0, y0: 0, x1: 28, y1: 18 } });
+  for (const b of items) {
+    const x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, w = b.x1 - b.x0, d = b.y1 - b.y0, radius = Math.min(w, d) / 2;
+    plain.add("plain", p.block(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1));
+    const made = b.kind === "vessel" ? p.vessel({ x, y, z: b.z1 - .3 - radius, length: w, radius }) : b.kind === "column" ? p.column({ x, y, height: b.z1, radius }) : b.kind === "pump" ? p.pump({ x, y, length: w, width: d })
+      : b.kind === "frame" ? p.frame({ ...b, levels: [3.4, 6.9] })
+      : p.rack({ x, y, length: w, width: d, levels: [3, 4.4], runs: [[0, -.6, .14, "process"], [0, 0, .1, "gas"], [0, .6, .16, "process"], [1, -.7, .09, "water"], [1, -.1, .12, "gas"], [1, .5, .17, "process"]].map(([level, across, r, material]) => ({ level, across, radius: r, material })) });
+    full.put(made, { body: "paint" });
+    view.label(b.tag, x, y, b.z1 + .2, { rank: b.z1 });
+  }
+  full.add("paint", p.vessel({ x: 14.5, y: 12.5, z: 8, length: 5, radius: .8 }).body);      // illustrative, stands on the structure
+  view.scene.add(full.build(looks), plain.build(looks)); plain.group.visible = false;
+  view.fit(full.group);
+  const show = (detailed) => { full.group.visible = detailed; plain.group.visible = !detailed; document.querySelector("#full").setAttribute("aria-pressed", detailed); document.querySelector("#plain").setAttribute("aria-pressed", !detailed); view.draw(); };
+  document.querySelector("#full").onclick = () => show(true); document.querySelector("#plain").onclick = () => show(false);
+  document.querySelectorAll("[data-from]").forEach((b) => { b.onclick = () => view.fit(full.group, Number(b.dataset.from)); });
+  window.view = view;
+} catch (error) { document.querySelector("#fault").textContent = "The 3D view cannot be shown here. The plant has two vessels, a column, two pumps, a steel structure and a pipe rack."; console.error(error); }
+</script>
+</body>
+</html>

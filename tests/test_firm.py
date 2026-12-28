@@ -645,6 +645,15 @@ class Job(unittest.TestCase):
             self.assertIn(words, run(path).stdout, path)
         self.assertEqual((seen.count("/gone"), seen.count("/away")), (1, 1))
 
+    def test_3d_guide_reaches_the_people_who_need_it(self):
+        read = lambda *path: open(os.path.join(ROOT, *path), encoding="utf-8").read()
+        for path in [("agents", f"firm-{n}.md") for n in ("frontend", "builder", "reviewer", "ux", "researcher")] + [("skills", "firm", "team.md")]:
+            self.assertIn("skills/firm/models.md", read(*path), path)
+        for file in ("models.js", "model-example.html"):
+            self.assertIn(file, read("skills", "firm", "models.md"))
+            self.assertTrue(read("skills", "firm", "assets", file))
+        self.assertNotIn("http", read("skills", "firm", "assets", "models.js"))     # the parts load nothing from outside
+
     def test_everyone_works_lean(self):
         for name in os.listdir(os.path.join(ROOT, "agents")):
             with open(os.path.join(ROOT, "agents", name), encoding="utf-8") as f:
