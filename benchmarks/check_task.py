@@ -12,40 +12,70 @@ from run import TASKS
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def run(task, code, tests=()):
-    folder = tempfile.mkdtemp()
-    try:
-        with open(os.path.join(folder, TASKS[task]), "w", encoding="utf-8") as f:
-            f.write(code)
-        r = subprocess.run([sys.executable, "-B", f"{HERE}/tasks/{task}/hidden/test_hidden.py", *("T." + t for t in tests)], env={**os.environ, "TARGET": folder}, capture_output=True, text=True, timeout=300)
+def solution(task, folder):
+    """What a contender would hand in: the brief's files and the reference."""
+    shutil.copytree(f"{HERE}/tasks/{task}/brief", folder, dirs_exist_ok=True); hidden = f"{HERE}/tasks/{task}/hidden"
+    if os.path.isdir(hidden + "/reference"):  # finished files instead of a program
+        shutil.copytree(hidden + "/reference", folder, dirs_exist_ok=True)
+    else:
+        shutil.copy(hidden + "/reference.py", os.path.join(folder, TASKS[task]))
+    make(task, folder)
+
+
+def make(task, folder):
+    """What is too large to keep, such as a film, is made here from its source."""
+    script = f"{HERE}/tasks/{task}/hidden/make.py"
+    if os.path.exists(script):
+        subprocess.run([sys.executable, "-B", script, folder], check=True, timeout=400)
+
+
+def run(task, ready, tests=(), fault=None):
+    """Run the tests on a copy of the finished reference. With a fault, one text in one file is replaced first."""
+    with tempfile.TemporaryDirectory() as folder:
+        shutil.copytree(ready, folder, dirs_exist_ok=True)
+        if fault:
+            old, new, name = fault; path = os.path.join(folder, name or TASKS[task])
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            if text.count(old) != 1:
+                raise LookupError(f"its text appears {text.count(old)} times in {os.path.basename(path)}")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text.replace(old, new))
+            make(task, folder)
+        r = subprocess.run([sys.executable, "-W", "ignore", "-B", f"{HERE}/tasks/{task}/hidden/test_hidden.py", *("T." + t for t in tests)], env={**os.environ, "TARGET": folder}, capture_output=True, text=True, timeout=400)
         return sorted(set(re.findall(r"^(?:FAIL|ERROR): (test_\w+)", r.stderr, re.M))), r.stderr
-    finally:
-        shutil.rmtree(folder, ignore_errors=True)
 
 
 def check(task):
+    with tempfile.TemporaryDirectory() as ready:
+        solution(task, ready)
+        return check_ready(task, ready)
+
+
+def check_ready(task, ready):
     """Returns a list of problems. Empty means that the tests can be trusted."""
     def read(p):
         with open(f"{HERE}/tasks/{task}/{p}", encoding="utf-8") as f:
             return f.read()
-    code, faults, names = read("hidden/reference.py"), json.loads(read("hidden/broken.json")), re.findall(r"def (test_\w+)", read("hidden/test_hidden.py")); problems = []
+    faults, names = json.loads(read("hidden/broken.json")), re.findall(r"def (test_\w+)", read("hidden/test_hidden.py")); problems = []
     rules = {m[0] + str(int(m[1:])) for m in re.findall(r"\*\*([A-Z]\d+) ", read("brief/spec.md"))}; tested = {m[0] + str(int(m[1:])) for n in names for m in re.findall(r"^test_([A-Z]\d+)_", n)}
     problems += [f"rule {r} has no test" for r in sorted(rules - tested)] + [f"tests for {r}, which is not a rule" for r in sorted(tested - rules)]
-    failed, log = run(task, code)
-    if failed or "\nOK" not in log:
-        problems.append(f"the reference fails {failed}: {log[-1500:]}")
+    with ThreadPoolExecutor(4) as pool:
+        parts = list(pool.map(lambda n: run(task, ready, names[n::4]), range(4)))
+    problems += [f"the reference fails {f}: {log[-1500:]}" for f, log in parts if f or "\nOK" not in log]
 
     def one(fault):
-        name, old, new, test = fault
-        if code.count(old) != 1:
-            return f"fault {name!r}: its text appears {code.count(old)} times in the reference"
-        return None if test in run(task, code.replace(old, new), [test])[0] else f"fault {name!r} is not noticed by {test}"
+        name, old, new, test, *file = fault
+        try:
+            return None if test in run(task, ready, [test], (old, new, file[0] if file else None))[0] else f"fault {name!r} is not noticed by {test}"
+        except LookupError as e:
+            return f"fault {name!r}: {e}"
     with ThreadPoolExecutor(4) as pool:
         missed = [x for x in pool.map(one, faults) if x]
-    print(f"{task}: {len(names)} tests, {len(rules)} rules, reference {'passes' if not failed else 'FAILS'}, faults noticed: {len(faults) - len(missed)} of {len(faults)}", flush=True)
+    print(f"{task}: {len(names)} tests, {len(rules)} rules, reference {'FAILS' if any(p.startswith('the reference') for p in problems) else 'passes'}, faults noticed: {len(faults) - len(missed)} of {len(faults)}", flush=True)
     return problems + missed
 
 
 if __name__ == "__main__":
-    bad = [f"{t}: {p}" for t in sys.argv[1:] or ["lending", "demand"] for p in check(t)]
+    bad = [f"{t}: {p}" for t in sys.argv[1:] or ["lending", "demand", "pumps", "release", "launch", "film"] for p in check(t)]
     print("\n".join(bad) or "all good"); sys.exit(bool(bad))

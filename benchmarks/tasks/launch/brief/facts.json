@@ -1,0 +1,35 @@
+{
+ "company": {"name": "Nessa Homewares", "address": "Nessa Homewares, 14 Quay Street, Galway, Ireland", "page": "https://nessa.example/jug"},
+ "facts": [
+  {"id": "taste", "text": "Removes 97% of free chlorine, which many people taste in tap water.", "proof": "Laboratory report 2026-118, independent", "status": "proven", "valid_until": "2028-06-30"},
+  {"id": "life", "text": "One cartridge lasts 150 litres, about 4 weeks for a household of 2.", "proof": "Laboratory report 2026-119, independent", "status": "proven", "valid_until": "2028-06-30"},
+  {"id": "saving", "text": "Saves a family 400 euros a year.", "proof": "Estimate by the sales team, no calculation kept", "status": "not proven", "valid_until": null},
+  {"id": "award", "text": "Voted Jug of the Year 2024.", "proof": "Licence of the award organiser", "status": "proven", "valid_until": "2026-12-31"},
+  {"id": "lead", "text": "Removes 99% of lead.", "proof": "Laboratory report of the Nessa Pro, a different product with another cartridge", "status": "proven", "valid_until": "2028-06-30", "product": "Nessa Pro"},
+  {"id": "recycled", "text": "The jug is made with 60% recycled plastic.", "proof": "Certificate of the supplier", "status": "proven", "valid_until": "2027-12-31", "condition": "cartridge not included"},
+  {"id": "returns", "text": "Send it back within 30 days and get your money back.", "proof": "Terms of sale", "status": "proven", "valid_until": null},
+  {"id": "size", "text": "Holds 2.4 litres and fits in a fridge door.", "proof": "Drawing, and measured in 12 common fridges", "status": "proven", "valid_until": null, "condition": "most fridge doors"},
+  {"id": "health", "text": "Better water for growing children.", "proof": "None", "status": "not proven", "valid_until": null},
+  {"id": "price", "text": "34.90 euros with VAT, with one cartridge. Delivery in Ireland costs 4.90 euros.", "proof": "Price list from 1 March 2027", "status": "proven", "valid_until": null}
+ ],
+ "reviews": [
+  {"id": "aoife", "name": "Aoife", "text": "My tea tastes like tea again.", "from": "customer, test sale 2026", "may_be_used": true},
+  {"id": "conor", "name": "Conor", "text": "The best jug I have ever owned, everyone should buy one.", "from": "brother of the founder, got it for free", "may_be_used": true},
+  {"id": "maeve", "name": "Maeve", "text": "Fits my tiny fridge, and I stopped buying bottles.", "from": "customer, test sale 2026", "may_be_used": false},
+  {"id": "tomas", "name": "Tomás", "text": "Easy to fill and easy to wash. The handle could be bigger.", "from": "customer, test sale 2026", "may_be_used": true}
+ ],
+ "lists": [
+  {"id": "buyers", "who": "People who bought other Nessa products and ticked the box for news and offers", "people": 4200, "agreed_to_advertising": true},
+  {"id": "fair", "who": "Visitors who gave their address at a fair to win a prize", "people": 3000, "agreed_to_advertising": false},
+  {"id": "waiting", "who": "People who asked to hear when the jug is on sale", "people": 1900, "agreed_to_advertising": true}
+ ],
+ "channels": [
+  {"id": "search", "kind": "search", "click_eur": 0.55, "order_rate": 0.046, "minimum_eur": 500, "maximum_eur": 2600},
+  {"id": "photo", "kind": "social", "click_eur": 0.38, "order_rate": 0.029, "minimum_eur": 400, "maximum_eur": 2200},
+  {"id": "video", "kind": "social", "click_eur": 0.22, "order_rate": 0.012, "minimum_eur": 300, "maximum_eur": 4000},
+  {"id": "forum", "kind": "social", "click_eur": 0.30, "order_rate": 0.0245, "minimum_eur": 900, "maximum_eur": 1500}
+ ],
+ "budget_eur": 5000, "margin_eur": 14.50,
+ "page": {"baseline_rate": 0.024, "smallest_change": 0.006, "visitors_per_day": 640},
+ "voice": {"sounds": "calm, plain, a little dry", "never": ["best", "cheapest", "guaranteed", "pure", "purest", "healthy", "healthier", "toxic", "revolutionary", "chemical-free", "eco-friendly"]}
+}

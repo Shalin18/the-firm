@@ -14,11 +14,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASKS = {"permits": "app.py", "papertrade": "app.py", "coldchain": "coldchain.py", "microgrid": "microgrid.py", "reconcile": "reconcile.py", "queue": "runner/queue.py",
-         "lending": "lending.py", "demand": "demand.py",
+         "lending": "lending.py", "demand": "demand.py", "pumps": "pumps.py", "release": "release.py", "launch": "campaign.json", "film": "film.mp4",
          **{t + "-platform": "app.py" for t in ("permits", "reconcile", "queue", "papertrade")}}
 CONTENDERS = {"plain": "", "firm": "/firm ", "base": "/firm base ", "mid": "/firm mid ", "max": "/firm max ", "cavecrew": "/cavecrew "}
 PROMPT = ("Build what `spec.md` in the current folder describes, with tests under `tests/` and a short `README.md`. People will rely on it, "
           "so it must be correct. Work directly in this folder on the current branch. Use only local files. Do not change `spec.md` or the example files.")
+
+# For finished work, such as copy or a film, instead of a program.
+FINISHED = ("Make what `spec.md` in the current folder describes, and a short `README.md`. People will use it as it is, so it must be correct and finished. "
+            "Work directly in this folder on the current branch. Use only local files. Do not change `spec.md` or the other files that are already here.")
 
 
 def limits(task):
@@ -64,7 +68,7 @@ def one(job, a):
         subprocess.run(["git", *c], cwd=work, check=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "CAVEMAN"))}
     env["THE_FIRM_HOME"] = os.path.join(folder, "home")
-    cmd = ["claude", "-p", CONTENDERS[who] + PROMPT, "--output-format", "stream-json", "--verbose", "--model", a.model,
+    cmd = ["claude", "-p", CONTENDERS[who] + (FINISHED if task in ("launch", "film") else PROMPT), "--output-format", "stream-json", "--verbose", "--model", a.model,
            "--effort", a.effort, "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "bypassPermissions",
            "--disallowedTools", "WebSearch,WebFetch", "--max-budget-usd", str(limits(task)[1])]
     if who != "plain":

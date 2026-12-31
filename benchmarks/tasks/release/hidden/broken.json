@@ -1,0 +1,86 @@
+[
+ [
+  "check.py not run",
+  "if not s.run(new, \"check.py\"):",
+  "if False:",
+  "test_R02_refused_before_anything"
+ ],
+ [
+  "no rehearsal",
+  "if not s.migrated(new, i[\"data\"], os.path.join(tmp, \"rehearsal.db\")):",
+  "if False:",
+  "test_R03_migration_fails_on_the_copy"
+ ],
+ [
+  "plain file copy as backup",
+  "a.backup(b); b.execute",
+  "shutil.copyfile(source, target); b.execute",
+  "test_R04_backup"
+ ],
+ [
+  "backup readable by others",
+  "os.chmod(target, 0o600); a.backup",
+  "os.chmod(target, 0o644); a.backup",
+  "test_R04_backup"
+ ],
+ [
+  "backups never removed",
+  "[:-KEEP]",
+  "[:0]",
+  "test_R04_five_backups_stay"
+ ],
+ [
+  "health not checked",
+  "if not s.start(target): raise",
+  "if s.start(target) is None: raise",
+  "test_R06_not_healthy"
+ ],
+ [
+  "any version number is healthy",
+  "json.loads(r.read()).get(\"version\") == version",
+  "bool(json.loads(r.read()))",
+  "test_R06_wrong_version_number"
+ ],
+ [
+  "rollback always puts the backup back",
+  "            if restore: shutil",
+  "            if b: shutil",
+  "test_R07_rollback_keeps_new_orders"
+ ],
+ [
+  "rollback without a look at the data",
+  "if not restore and s.form() not in",
+  "if False and s.form() not in",
+  "test_R07_old_version_cannot_read_the_data"
+ ],
+ [
+  "two at once",
+  "fcntl.LOCK_EX | fcntl.LOCK_NB",
+  "fcntl.LOCK_SH | fcntl.LOCK_NB",
+  "test_R08_one_at_a_time"
+ ],
+ [
+  "recover forgets an unfinished release",
+  "        if g:\n            time.sleep(.3)",
+  "        if False:\n            time.sleep(.3)",
+  "test_R09_killed_while_the_new_app_starts"
+ ],
+ [
+  "no SIGKILL",
+  "(signal.SIGKILL, 5)",
+  "(signal.SIGTERM, 5)",
+  "test_R10_app_that_ignores_sigterm"
+ ],
+ [
+  "secrets in the log",
+  "\"action\": a.do,",
+  "\"action\": a.do, \"env\": s.env,",
+  "test_R11_secrets"
+ ],
+ [
+  "status as an extra log line",
+  "    if a.do == \"status\":\n",
+  "    if a.do == \"status\":\n        open(os.path.join(a.live, \"release.log\"), \"a\").write(\"{}\\n\")\n",
+  "test_R12_log"
+ ]
+]

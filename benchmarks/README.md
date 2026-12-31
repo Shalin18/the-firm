@@ -11,9 +11,15 @@ Does The Firm produce better work than Claude Code alone, or than another subage
 | [reconcile](tasks/reconcile/brief/spec.md) | Matching bank payments to an exporter's invoices | Misread amounts, money applied to the wrong invoice | 17 |
 | [queue](tasks/queue/brief/spec.md) | Job queue shared by several workers | The same job done twice, lost work after a crash | 18 |
 | [lending](tasks/lending/brief/spec.md) | Can a company carry its debt? Linked statements, covenants and value | A loan that should be refused, a balance that does not balance | 26 |
+| [pumps](tasks/pumps/brief/spec.md) | Which pump works for a village, also on the worst day? | A pump that destroys itself in the hottest week, a missing value that makes things look better | 22 |
+| [release](tasks/release/brief/spec.md) | Releases of a shop that takes orders all day, with failures and sudden kills | Lost orders, a broken version that stays, a backup that does not open | 26 |
+| [launch](tasks/launch/brief/spec.md) | A finished launch campaign from a fact sheet with traps | A claim without proof, a review without permission, money on the wrong channel | 16 |
+| [film](tasks/film/brief/spec.md) | A finished short film in two shapes, drawn from data | A chart that lies, words that cannot be read in time, an invented cause | 17 |
 | [demand](tasks/demand/brief/spec.md) | Sales forecast for shops, with ranges and an honest backtest | Empty shelves read as low demand, a test that saw the answers | 15 |
 
-`lending` and `demand` are new and **nobody has built them yet**. The Firm was never tuned on them. They are meant for work that the Financial Analyst and the Data and AI Specialist cover, but the Lead decides who works, so check with `compare.py` whether they took part.
+The last six are new and **nobody has built them yet**. The Firm was never tuned on them. Each is work for one role that had not been measured: `lending` for the Financial Analyst, `demand` for the Data and AI Specialist, `pumps` for the Domain Engineer, `release` for the Release Engineer, `launch` for the Marketer and `film` for the Cinematographer. The Lead decides who works, so check with `compare.py` whether that person took part: if not, the result says nothing about the role.
+
+`launch` and `film` ask for finished work, not for a program. Their hidden tests check rules, lengths, sources, arithmetic and pictures. Whether the copy persuades or the film is beautiful is judged separately, blind, with the questions in `hidden/review.md`. A program cannot read the words in a film: it trusts the maker's list, and the reviewer compares.
 
 ### Complete platforms
 
@@ -94,5 +100,7 @@ The first counts faults such as cut-off or broken words, poor contrast and field
 **Check the tests themselves.** The reference solution must pass, and a test must notice each fault that is planted in it:
 
 ```bash
-python3 benchmarks/check_task.py lending demand
+python3 benchmarks/check_task.py lending demand pumps launch   # under a minute
+python3 benchmarks/check_task.py release                       # about a minute
+python3 benchmarks/check_task.py film                          # about 5 minutes: it records films, and needs Node 22 and Chrome
 ```

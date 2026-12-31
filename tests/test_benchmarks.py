@@ -92,6 +92,17 @@ class Run(unittest.TestCase):
 class Projects(unittest.TestCase):
     def test_lending(self): self.assertEqual(check_task.check("lending"), [])
     def test_demand(self): self.assertEqual(check_task.check("demand"), [])
+    def test_pumps(self): self.assertEqual(check_task.check("pumps"), [])
+    def test_launch(self): self.assertEqual(check_task.check("launch"), [])
+    # release and film start servers and record films. Run them with check_task.py when they change.
+
+    def test_every_project_can_be_run_and_is_checked(self):
+        import run
+        for task in run.TASKS:
+            self.assertTrue(os.path.isfile(f"{BENCH}/tasks/{task}/brief/spec.md") and os.path.isfile(f"{BENCH}/tasks/{task}/hidden/test_hidden.py"), task)
+        for task in ("lending", "demand", "pumps", "release", "launch", "film"):
+            with open(f"{BENCH}/tasks/{task}/hidden/broken.json", encoding="utf-8") as f: self.assertGreaterEqual(len(json.load(f)), 14, task)
+            self.assertFalse([x for x in os.listdir(f"{BENCH}/tasks/{task}/brief") if "reference" in x or "hidden" in x])
 
 
 class Screens(unittest.TestCase):

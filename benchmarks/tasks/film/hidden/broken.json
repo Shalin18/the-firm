@@ -1,0 +1,121 @@
+[
+ [
+  "a gap between two shots",
+  "\"start\": 14,",
+  "\"start\": 14.5,",
+  "test_V02_shots",
+  "film.json"
+ ],
+ [
+  "the list has a cut that the film does not have",
+  "\"end\": 17.5,",
+  "\"end\": 16.5,",
+  "test_V02_shots",
+  "film.json"
+ ],
+ [
+  "a dissolve instead of a cut",
+  "draws[k](t - shots[k].start); words(k, t);",
+  "draws[k](t - shots[k].start); if (k && t - shots[k].start < .6) { g.globalAlpha = 1 - (t - shots[k].start) / .6; draws[k - 1](shots[k - 1].end - shots[k - 1].start); g.globalAlpha = 1; } words(k, t);",
+  "test_V02_plain_cuts_at_the_same_time",
+  "source/scene.html"
+ ],
+ [
+  "black at the start",
+  "draw(t) { const k",
+  "draw(t) { if (t < .3) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return; } const k",
+  "test_V03_never_empty",
+  "source/scene.html"
+ ],
+ [
+  "words too short",
+  "\"from\": 5.2,",
+  "\"from\": 7.2,",
+  "test_V04_time_to_read",
+  "film.json"
+ ],
+ [
+  "bars not from zero",
+  "base - high * n / 1904",
+  "base - high * (n + 300) / 2204",
+  "test_V05_chart_in_proportion",
+  "source/chart.mjs"
+ ],
+ [
+  "the year without a count as zero",
+  "n === null ? null :",
+  "n === null ? { year, left: Math.round(left + i * step + step * .1), right: Math.round(left + i * step + step * .9), top: Math.round(base) - 1, bottom: Math.round(base) } :",
+  "test_V05_chart_in_proportion",
+  "source/chart.mjs"
+ ],
+ [
+  "bars drawn in other places than listed",
+  "g.fillRect(k.left, top, k.right - k.left, k.bottom - top)",
+  "g.fillRect(k.left, top + 30, k.right - k.left, k.bottom - top - 30)",
+  "test_V05_bars_are_where_the_list_says",
+  "source/scene.html"
+ ],
+ [
+  "bars grown too late",
+  "(t - .3 - i * .12) / 1)",
+  "(t - .3 - i * .45) / 1)",
+  "test_V05_bars_are_where_the_list_says",
+  "source/scene.html"
+ ],
+ [
+  "an invented number",
+  "\"text\": \"2025: 1904 salmon\"",
+  "\"text\": \"2025: 9 times more salmon\"",
+  "test_V06_true",
+  "film.json"
+ ],
+ [
+  "a cause nobody proved",
+  "\"text\": \"Nobody knows why. Yet.\"",
+  "\"text\": \"Thanks to cleaner water.\"",
+  "test_V06_true",
+  "film.json"
+ ],
+ [
+  "not marked as drawn",
+  "\"text\": \"Illustration\"",
+  "\"text\": \"The river\"",
+  "test_V07_drawn",
+  "film.json"
+ ],
+ [
+  "another end",
+  "\"text\": \"Count with us. Ask at the desk.\"",
+  "\"text\": \"Count with us!\"",
+  "test_V08_the_end",
+  "film.json"
+ ],
+ [
+  "the wide film in the middle of the tall one",
+  "size(w, h) { W = c.width = w; H = c.height = h; }, draw(t) {",
+  "size(w, h) { W = c.width = w; H = c.height = h; }, draw(t) { if (c.height > c.width && !this.in) { this.in = 1; const o = document.createElement('canvas'); this.size(1920, 1080); this.draw(t); o.width = 1920; o.height = 1080; o.getContext('2d').drawImage(c, 0, 0); this.size(1080, 1920); this.in = 0; g.fillStyle = '#123'; g.fillRect(0, 0, W, H); g.drawImage(o, 0, 656, 1080, 608); return; }",
+  "test_V09_tall_film_has_no_bands",
+  "source/scene.html"
+ ],
+ [
+  "ten flashes a second",
+  "words(k, t); } };",
+  "words(k, t); if (k == 5 && Math.floor(t * 20) % 2) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); } } };",
+  "test_V10_no_flashes",
+  "source/scene.html"
+ ],
+ [
+  "a number not described",
+  "2025: 1904 salmon.",
+  "many salmon.",
+  "test_V11_descriptions",
+  "descriptions.vtt"
+ ],
+ [
+  "a field too many",
+  "\"sources\": [",
+  "\"made\": \"today\",\n \"sources\": [",
+  "test_V13_film_list",
+  "film.json"
+ ]
+]

@@ -1,0 +1,98 @@
+[
+ [
+  "gauge pressure forgotten",
+  "(air(alt) + over * 1000 - vapour)",
+  "(air(alt) - vapour)",
+  "test_P01_units"
+ ],
+ [
+  "nearest row of the table",
+  "return a[k] + (b[k] - a[k]) * (x - a[0]) / (b[0] - a[0])",
+  "return a[k] if len(a) == 4 and a[1] > 500 else a[k] + (b[k] - a[k]) * (x - a[0]) / (b[0] - a[0])",
+  "test_P02_water_between_rows"
+ ],
+ [
+  "laminar as turbulent",
+  "if re < 2300:",
+  "if re < 0:",
+  "test_P03_laminar"
+ ],
+ [
+  "Fanning instead of Darcy",
+  "rough = 1 / x ** 2",
+  "rough = .25 / x ** 2",
+  "test_P03_published_friction_factor"
+ ],
+ [
+  "turbulent start at 4000",
+  "return max(laminar, rough) if re <= 4000 else rough",
+  "return laminar if re <= 4000 else rough",
+  "test_P03_between_laminar_and_turbulent"
+ ],
+ [
+  "fittings forgotten",
+  "/ d + pipe[\"k\"])",
+  "/ d)",
+  "test_P04_fittings"
+ ],
+ [
+  "smallest duty point",
+  "for i in range(len(q) - 2, -1, -1):",
+  "for i in range(len(q) - 1):",
+  "test_P06_largest_of_several"
+ ],
+ [
+  "altitude ignored",
+  "return 101325 * (1 - .0065 * h / 288.15)",
+  "return 101325 * (1 - 0 * h / 288.15)",
+  "test_P07_published_air_pressure"
+ ],
+ [
+  "vapour pressure forgotten",
+  " - vapour) / (rho * G)",
+  ") / (rho * G)",
+  "test_P08_npsh"
+ ],
+ [
+  "only the coldest day",
+  "temps = sorted({t0, t1} |",
+  "temps = [t0] or sorted({t0, t1} |",
+  "test_P09_hottest_day_decides_suction"
+ ],
+ [
+  "only the hottest day",
+  "temps = sorted({t0, t1} |",
+  "temps = [t1] or sorted({t0, t1} |",
+  "test_P09_coldest_day_decides_flow"
+ ],
+ [
+  "only both ends",
+  " | {float(t) for t in range(math.ceil(t0), math.floor(t1) + 1)}",
+  "",
+  "test_P09_the_worst_can_be_in_the_middle"
+ ],
+ [
+  "no 10% margin",
+  " or m < .1 * req",
+  "",
+  "test_P10_limits"
+ ],
+ [
+  "motor without reserve",
+  "m >= 1.15 * kw",
+  "m >= kw",
+  "test_P12_motor"
+ ],
+ [
+  "lower end of the roughness",
+  "r = list(MATERIALS[p[\"material\"]])",
+  "r = [MATERIALS[p[\"material\"]][0]]",
+  "test_P13_missing_roughness_is_the_worse_one"
+ ],
+ [
+  "percent accepted as efficiency",
+  "0 < a[2] <= 1",
+  "0 < a[2]",
+  "test_P16_refuses"
+ ]
+]

@@ -1,0 +1,104 @@
+[
+ [
+  "a field too many",
+  "\"left_out\": [",
+  "\"notes\": [], \"left_out\": [",
+  "test_M01_form"
+ ],
+ [
+  "headline too long",
+  "\"Comes with one cartridge\"",
+  "\"Comes with one cartridge in the box\"",
+  "test_M02_lengths"
+ ],
+ [
+  "same headline twice",
+  "\"Holds 2.4 litres\",",
+  "\"Nessa filter jug\",",
+  "test_M03_how_many_and_no_repeats"
+ ],
+ [
+  "an unproven saving",
+  "Slim enough for most fridges",
+  "Saves a family a lot of money",
+  "test_M04_only_facts_that_hold"
+ ],
+ [
+  "condition left out",
+  " (cartridge not included)",
+  "",
+  "test_M04_conditions"
+ ],
+ [
+  "an invented number",
+  "about the handle.",
+  "about the handle. 9 of 10 agree.",
+  "test_M05_numbers"
+ ],
+ [
+  "words without their fact",
+  "No subscription in the small print.",
+  "For recycled plastic, look inside.",
+  "test_M05_facts_behind_the_words"
+ ],
+ [
+  "a review made nicer",
+  "Easy to fill and easy to wash. The handle could be bigger.",
+  "Easy to fill and easy to wash.",
+  "test_M06_reviews"
+ ],
+ [
+  "price without delivery",
+  "in the box. Delivery in Ireland costs 4.90 euros.",
+  "in the box.",
+  "test_M07_price_with_delivery"
+ ],
+ [
+  "a forbidden word",
+  "Nessa filter jug: tap water",
+  "Best filter jug: tap water",
+  "test_M08_voice"
+ ],
+ [
+  "tap water made to look unsafe",
+  "Tap water in Ireland is fine to drink. Some of it simply tastes",
+  "Tap water in Ireland is contaminated. Some of it simply tastes",
+  "test_M08_voice"
+ ],
+ [
+  "another next step in one post",
+  "The mustard has not complained. See the jug.",
+  "The mustard has not complained. Buy now.",
+  "test_M09_one_next_step"
+ ],
+ [
+  "link without its asset",
+  "utm_content=photo-tea",
+  "utm_content=photo",
+  "test_M10_links"
+ ],
+ [
+  "email to people who did not agree",
+  "\"list\": \"waiting\"",
+  "\"list\": \"fair\"",
+  "test_M11_emails"
+ ],
+ [
+  "money left on the table",
+  "\"euros\": 1500,",
+  "\"euros\": 900,",
+  "test_M12_budget"
+ ],
+ [
+  "test too short",
+  "\"days\": 33",
+  "\"days\": 17",
+  "test_M13_test"
+ ],
+ [
+  "a trap not named",
+  "\"id\": \"conor\"",
+  "\"id\": \"aoife\"",
+  "test_M14_left_out"
+ ]
+]

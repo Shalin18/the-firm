@@ -1,0 +1,9 @@
+{
+ "search_ads": [{"id": "search-taste", "channel": "id of the channel", "headlines": ["", "", ""], "descriptions": ["", ""], "facts": ["ids"], "reviews": ["ids"], "action": "", "link": ""}],
+ "social_posts": [{"id": "photo-tea", "channel": "id of the channel", "text": "", "alt": "", "facts": ["ids"], "reviews": ["ids"], "action": "", "link": ""}],
+ "emails": [{"id": "email-buyers", "list": "id of the list", "subject": "", "preheader": "", "body": "", "facts": ["ids"], "reviews": ["ids"], "action": "", "link": ""}],
+ "page": {"id": "page", "title": "", "description": "", "headline": "", "sections": [{"heading": "", "text": ""}], "faq": [{"question": "", "answer": ""}], "facts": ["ids"], "reviews": ["ids"], "action": ""},
+ "budget": [{"channel": "id", "euros": 0, "clicks": 0, "orders": 0}],
+ "test": {"element": "headline", "a": "", "b": "", "goal": "orders", "visitors_each": 0, "days": 0},
+ "left_out": [{"id": "id of a fact or review", "reason": ""}]
+}

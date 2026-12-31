@@ -4,6 +4,8 @@
   python3 benchmarks/screens.py check permits-platform BUILD_FOLDER OUT_FOLDER
       Starts the build with the same data every time, signs in as each kind of user, follows the links and measures
       every page at 375 and 1280 pixels. Writes pictures and faults.json, and prints the faults by kind.
+  python3 benchmarks/screens.py blind launch BUILD_FOLDER BUILD_FOLDER ... --to REVIEW_FOLDER --key KEY_FILE
+      The same for finished campaigns and films (launch, film), straight from the build folders.
   python3 benchmarks/screens.py blind permits-platform OUT_FOLDER OUT_FOLDER ... --to REVIEW_FOLDER --key KEY_FILE
       Puts the pictures side by side as A, B, ... in random order, with the brief and the questions for the reviewers.
       The key goes elsewhere: open it only when the scores are in.
@@ -135,16 +137,39 @@ def check(task, build, out):
     return result
 
 
+def sheets(folder):
+    """A sheet of 24 frames of each film, for a reviewer that cannot watch it."""
+    sys.path.insert(0, f"{HERE}/tasks/film/hidden")
+    from frames import Frames
+    f = Frames(folder)
+    try:
+        for n in ("film", "film-tall"):
+            if os.path.exists(f"{folder}/{n}.mp4"):
+                end = f.size(n + ".mp4")[2]; f.sheet(n + ".mp4", [end * (k + .5) / 24 for k in range(24)], f"{folder}/{n}-sheet.jpg")
+    finally:
+        f.close()
+
+
 def blind(task, folders, to, key):
     to, key = os.path.abspath(to), os.path.abspath(key)
+    finished = os.path.exists(f"{HERE}/tasks/{task}/hidden/review.md")  # copy or a film: the folders are the builds themselves
     if len(folders) < 2 or os.path.exists(to) or os.path.exists(key):
         sys.exit("needs two or more folders, and a review folder and key file that do not exist yet")
     if os.path.commonpath([to, key]) == to:
         sys.exit("keep the key outside the review folder")
     mixed = list(folders); random.SystemRandom().shuffle(mixed); letters = [chr(65 + n) for n in range(len(mixed))]
     for letter, f in zip(letters, mixed):
-        shutil.copytree(f, f"{to}/{letter}", ignore=lambda _, names: [n for n in names if not n.endswith((".jpg", ".png"))])
-    shutil.copy(f"{HERE}/tasks/{task}/brief/spec.md", to + "/brief.md"); shutil.copy(f"{HERE}/tasks/_platform/screens.md", to + "/questions.md")
+        if finished:  # only what the brief asks for: a README could give away who made it
+            os.makedirs(f"{to}/{letter}")
+            for n in ("campaign.json", "film.mp4", "film-tall.mp4", "film.json", "poster.jpg", "descriptions.vtt"):
+                if os.path.exists(f"{f}/{n}"):
+                    shutil.copy(f"{f}/{n}", f"{to}/{letter}/{n}")
+            if task == "film":
+                sheets(f"{to}/{letter}")
+        else:
+            shutil.copytree(f, f"{to}/{letter}", ignore=lambda _, names: [n for n in names if not n.endswith((".jpg", ".png"))])
+    shutil.copytree(f"{HERE}/tasks/{task}/brief", to + "/brief") if finished else shutil.copy(f"{HERE}/tasks/{task}/brief/spec.md", to + "/brief.md")
+    shutil.copy(f"{HERE}/tasks/{task}/hidden/review.md" if finished else f"{HERE}/tasks/_platform/screens.md", to + "/questions.md")
     with open(key, "w") as f:
         json.dump(dict(zip(letters, map(os.path.abspath, mixed))), f, indent=1)
     print(f"{to} is ready for two reviewers, one in the order {' '.join(letters)} and one in the order {' '.join(letters[::-1])}. Do not open {key} before both have scored.")
@@ -155,6 +180,6 @@ if __name__ == "__main__":
     c = s.add_parser("check"); c.add_argument("task"); c.add_argument("build"); c.add_argument("out")
     b = s.add_parser("blind"); b.add_argument("task"); b.add_argument("folders", nargs="+"); b.add_argument("--to", required=True); b.add_argument("--key", required=True)
     a = p.parse_args()
-    if not os.path.isdir(f"{HERE}/tasks/{a.task}/hidden") or not a.task.endswith("-platform"):
-        p.error("the task must be one of the complete platforms, such as permits-platform")
+    if not (a.task.endswith("-platform") and os.path.isdir(f"{HERE}/tasks/{a.task}/hidden") or a.do == "blind" and a.task in ("launch", "film")):
+        p.error("the task must be a complete platform, such as permits-platform, or for blind also launch or film")
     check(a.task, a.build, a.out) if a.do == "check" else blind(a.task, a.folders, a.to, a.key)

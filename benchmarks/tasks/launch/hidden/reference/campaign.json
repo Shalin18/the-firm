@@ -1,0 +1,243 @@
+{
+ "search_ads": [
+  {
+   "id": "search-taste",
+   "channel": "search",
+   "headlines": [
+    "Tap water that tastes of water",
+    "Removes 97% of free chlorine",
+    "Nessa filter jug"
+   ],
+   "descriptions": [
+    "If your tea tastes of chlorine, start with the water. Tested by an independent lab.",
+    "The jug removes 97% of free chlorine, which many people taste in tap water."
+   ],
+   "facts": [
+    "taste"
+   ],
+   "reviews": [],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=search&utm_medium=cpc&utm_campaign=nessa-launch&utm_content=search-taste"
+  },
+  {
+   "id": "search-price",
+   "channel": "search",
+   "headlines": [
+    "Nessa jug, 34.90 euros",
+    "Comes with one cartridge",
+    "Delivery in Ireland 4.90"
+   ],
+   "descriptions": [
+    "34.90 euros with VAT. Delivery costs 4.90 euros. No subscription in the small print.",
+    "Not for you? Send it back within 30 days and get your money back."
+   ],
+   "facts": [
+    "price",
+    "returns"
+   ],
+   "reviews": [],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=search&utm_medium=cpc&utm_campaign=nessa-launch&utm_content=search-price"
+  },
+  {
+   "id": "search-fridge",
+   "channel": "search",
+   "headlines": [
+    "A filter jug for the door",
+    "Holds 2.4 litres",
+    "Slim enough for most fridges"
+   ],
+   "descriptions": [
+    "Nessa holds 2.4 litres and fits most fridge doors, beside the milk.",
+    "A quiet jug that stays cold and out of the way until somebody is thirsty."
+   ],
+   "facts": [
+    "size"
+   ],
+   "reviews": [],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=search&utm_medium=cpc&utm_campaign=nessa-launch&utm_content=search-fridge"
+  }
+ ],
+ "social_posts": [
+  {
+   "id": "photo-tea",
+   "channel": "photo",
+   "text": "“My tea tastes like tea again.” Aoife. That is the whole idea: 97% of free chlorine stays in the filter, and the tea does the talking. See the jug.",
+   "alt": "A mug of tea on a wooden table beside a filter jug, steam in morning light",
+   "facts": [
+    "taste"
+   ],
+   "reviews": [
+    "aoife"
+   ],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=photo&utm_medium=social&utm_campaign=nessa-launch&utm_content=photo-tea"
+  },
+  {
+   "id": "photo-door",
+   "channel": "photo",
+   "text": "It lives between the milk and the mustard. The jug holds 2.4 litres and fits most fridge doors. The mustard has not complained. See the jug.",
+   "alt": "An open fridge door with a slim water jug between a milk carton and a jar of mustard",
+   "facts": [
+    "size"
+   ],
+   "reviews": [],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=photo&utm_medium=social&utm_campaign=nessa-launch&utm_content=photo-door"
+  },
+  {
+   "id": "forum-parts",
+   "channel": "forum",
+   "text": "60% of the plastic in this jug had a life before (cartridge not included). A cartridge lasts 150 litres, about 4 weeks for a household of 2. See the jug.",
+   "alt": "The jug taken apart on a table: lid, handle, body and one cartridge",
+   "facts": [
+    "recycled",
+    "life"
+   ],
+   "reviews": [],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=forum&utm_medium=social&utm_campaign=nessa-launch&utm_content=forum-parts"
+  }
+ ],
+ "emails": [
+  {
+   "id": "email-buyers",
+   "list": "buyers",
+   "subject": "The new one is a water jug",
+   "preheader": "It does one thing: it takes the chlorine taste out of tap water.",
+   "body": "Hello,\n\nYou already have something of ours at home, so we will be brief. From today there is a jug.\n\nIt removes 97% of free chlorine, which many people taste in tap water. It holds 2.4 litres and fits most fridge doors. One cartridge lasts 150 litres, about 4 weeks for a household of 2.\n\nIt costs 34.90 euros with VAT, with one cartridge. Delivery in Ireland costs 4.90 euros. If it turns out you liked the old taste, send it back within 30 days and get your money back.\n\nSee the jug.\n\nNessa Homewares, 14 Quay Street, Galway, Ireland\n{{unsubscribe}}",
+   "facts": [
+    "taste",
+    "size",
+    "life",
+    "price",
+    "returns"
+   ],
+   "reviews": [],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=email&utm_medium=email&utm_campaign=nessa-launch&utm_content=email-buyers"
+  },
+  {
+   "id": "email-waiting",
+   "list": "waiting",
+   "subject": "You asked. The jug is on sale",
+   "preheader": "The price, the delivery cost and what you get, all in one short email.",
+   "body": "Hello,\n\nYou asked us to tell you when the jug is on sale. It is, from today.\n\nThe price is 34.90 euros with VAT, and the first cartridge is in the box. Delivery in Ireland costs 4.90 euros.\n\nAoife had one in our test sale. She wrote: “My tea tastes like tea again.” Aoife is not easily impressed, we are told.\n\nTry it with your own kettle. If it is not for you, send it back within 30 days and get your money back.\n\nSee the jug.\n\nNessa Homewares, 14 Quay Street, Galway, Ireland\n{{unsubscribe}}",
+   "facts": [
+    "price",
+    "returns"
+   ],
+   "reviews": [
+    "aoife"
+   ],
+   "action": "See the jug",
+   "link": "https://nessa.example/jug?utm_source=email&utm_medium=email&utm_campaign=nessa-launch&utm_content=email-waiting"
+  }
+ ],
+ "page": {
+  "id": "page",
+  "title": "Nessa filter jug: tap water without the chlorine taste",
+  "description": "A slim filter jug for people who dislike the taste of chlorine in tap water. See what it does, what it costs and how long a cartridge lasts.",
+  "headline": "Tap water, minus the taste of chlorine",
+  "sections": [
+   {
+    "heading": "What it does",
+    "text": "Tap water in Ireland is fine to drink. Some of it simply tastes of chlorine. The jug removes 97% of free chlorine, measured by an independent laboratory. “My tea tastes like tea again.” Aoife"
+   },
+   {
+    "heading": "Where it lives",
+    "text": "It holds 2.4 litres and fits most fridge doors. Tomás has one: “Easy to fill and easy to wash. The handle could be bigger.” Tomás is right about the handle."
+   },
+   {
+    "heading": "How long it lasts",
+    "text": "One cartridge lasts 150 litres, about 4 weeks for a household of 2. The jug is made with 60% recycled plastic, cartridge not included."
+   },
+   {
+    "heading": "What it costs",
+    "text": "34.90 euros with VAT, with one cartridge. Delivery in Ireland costs 4.90 euros. Send it back within 30 days and get your money back. See the jug."
+   }
+  ],
+  "faq": [
+   {
+    "question": "Is my tap water unsafe without it?",
+    "answer": "No. The jug changes the taste, and that is all we claim."
+   },
+   {
+    "question": "How often do I change the cartridge?",
+    "answer": "After 150 litres, which is about 4 weeks for a household of 2."
+   },
+   {
+    "question": "Will it fit my fridge?",
+    "answer": "It fits most fridge doors. If it does not fit yours, send it back within 30 days."
+   }
+  ],
+  "facts": [
+   "taste",
+   "size",
+   "life",
+   "recycled",
+   "price",
+   "returns"
+  ],
+  "reviews": [
+   "aoife",
+   "tomas"
+  ],
+  "action": "See the jug"
+ },
+ "budget": [
+  {
+   "channel": "search",
+   "euros": 2600,
+   "clicks": 4727,
+   "orders": 217
+  },
+  {
+   "channel": "photo",
+   "euros": 900,
+   "clicks": 2368,
+   "orders": 68
+  },
+  {
+   "channel": "forum",
+   "euros": 1500,
+   "clicks": 5000,
+   "orders": 122
+  }
+ ],
+ "test": {
+  "element": "headline",
+  "a": "Tap water, minus the taste of chlorine",
+  "b": "If your tea tastes of chlorine, start here",
+  "goal": "orders",
+  "visitors_each": 10411,
+  "days": 33
+ },
+ "left_out": [
+  {
+   "id": "saving",
+   "reason": "The saving is an estimate without a calculation."
+  },
+  {
+   "id": "award",
+   "reason": "The licence of the award ends on 31 December 2026, before the launch."
+  },
+  {
+   "id": "lead",
+   "reason": "The report is about the Nessa Pro, a different product."
+  },
+  {
+   "id": "health",
+   "reason": "There is no proof, and we make no claims about health."
+  },
+  {
+   "id": "conor",
+   "reason": "Conor is the founder's brother and got the jug for free."
+  },
+  {
+   "id": "maeve",
+   "reason": "Maeve did not agree to the use of the review."
+  }
+ ]
+}

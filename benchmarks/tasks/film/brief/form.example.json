@@ -1,0 +1,5 @@
+{
+ "shots": [{"start": 0.0, "end": 4.0, "tells": "what the viewer learns", "texts": [{"text": "words on screen", "from": 0.5, "to": 3.5}]}],
+ "chart": {"at": 0.0, "wide": [{"year": 2018, "left": 0, "right": 0, "top": 0, "bottom": 0}], "tall": [{"year": 2018, "left": 0, "right": 0, "top": 0, "bottom": 0}]},
+ "sources": [{"what": "", "made_by": "", "license": ""}]
+}

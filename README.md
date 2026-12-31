@@ -157,7 +157,7 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 
 **Screen rules.** An early form of the rules for screens was tested against 1.3.8, one build per level. Blind scores for the screens rose from 10.5 to 16 out of 20 at `base` and from 13 to 18.5 at `max`, but both failed one more hidden test, because they added fields to a fixed answer. `mid` hardly changed. The rules now forbid that, and this has not been measured. See the [comparison](benchmarks/results/screens-1.3.8/README.md).
 
-**Not measured yet:** the current rules for screens, the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Cinematographer, 3D models, simulations, research tools, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
+**Not measured yet:** the current rules for screens, the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist and Cinematographer (each now has a [project](benchmarks/README.md) to measure it, not built yet), 3D models, simulations, research tools, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
 
 - **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
 - **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.
