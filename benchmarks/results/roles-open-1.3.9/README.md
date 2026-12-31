@@ -17,7 +17,9 @@
 **Two faults of The Firm itself, both on `release-open`:**
 
 1. **`mid`: the approval guard blocked the fixes.** The Security Reviewer found seven problems, such as a shop that stays down after a full disk. The Lead prepared the fixes, the guard refused the command because nobody could answer, and the delivered program still has all seven. The Lead said so clearly. The hidden tests do not cover them.
-2. **`named`: no review and no final report.** The Lead ended its turn while the Release Engineer was still working. The program was finished, but the planned security review never started and the last message says that work is still going on.
+2. **`named`: the specialist was cut off.** The Lead ended its turn while the Release Engineer still worked, as `team.md` tells it to. In an unattended run, Claude Code waits only about ten minutes after that, and then stops whoever is still at work. The program was complete enough to pass the tests, but the Release Engineer never finished, the planned security review never started, and the last message says that work is still going on.
+
+Version 1.3.10 changes both: a script that only edits text no longer needs an approval because of the words in that text, and an unattended run does not end while someone still works.
 
 ## What to know about these numbers
 
