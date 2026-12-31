@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Run the benchmark: python3 benchmarks/run.py --out DIR [--run 1] [--cavecrew PLUGIN_DIR] task:contender ...
+"""Run the benchmark: python3 benchmarks/run.py --out DIR [--run 1] [--repeat 3] [--plan] [--cavecrew PLUGIN_DIR] task:contender ...
+
+--plan only prints the builds, and their time and cost limits. --repeat 3 makes three builds of each, which compare.py
+needs before it names a winner.
 
 Contenders: plain (Claude Code alone), firm (this plugin), base, mid and max (its levels), cavecrew (another subagent plugin).
 Each one gets the same brief, model and effort in a fresh folder, with no web access and none of your own
@@ -11,7 +14,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASKS = {"permits": "app.py", "papertrade": "app.py", "coldchain": "coldchain.py", "microgrid": "microgrid.py", "reconcile": "reconcile.py", "queue": "runner/queue.py",
+         "lending": "lending.py", "demand": "demand.py",
          **{t + "-platform": "app.py" for t in ("permits", "reconcile", "queue", "papertrade")}}
+CONTENDERS = {"plain": "", "firm": "/firm ", "base": "/firm base ", "mid": "/firm mid ", "max": "/firm max ", "cavecrew": "/cavecrew "}
 PROMPT = ("Build what `spec.md` in the current folder describes, with tests under `tests/` and a short `README.md`. People will rely on it, "
           "so it must be correct. Work directly in this folder on the current branch. Use only local files. Do not change `spec.md` or the example files.")
 
@@ -44,8 +49,8 @@ def fingerprint(plugin):
 
 
 def one(job, a):
-    task, who = job.split(":")
-    name = f"{task}-{who}-{a.run}"
+    task, who, run = job
+    name = f"{task}-{who}-{run}"
     folder, result = os.path.join(a.out, name), os.path.join(a.out, name + ".json")
     if os.path.exists(result) or os.path.exists(os.path.join(a.out, "STOP")):
         return
@@ -59,7 +64,7 @@ def one(job, a):
         subprocess.run(["git", *c], cwd=work, check=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "CAVEMAN"))}
     env["THE_FIRM_HOME"] = os.path.join(folder, "home")
-    cmd = ["claude", "-p", {"firm": "/firm ", "base": "/firm base ", "mid": "/firm mid ", "max": "/firm max ", "cavecrew": "/cavecrew "}.get(who, "") + PROMPT, "--output-format", "stream-json", "--verbose", "--model", a.model,
+    cmd = ["claude", "-p", CONTENDERS[who] + PROMPT, "--output-format", "stream-json", "--verbose", "--model", a.model,
            "--effort", a.effort, "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "bypassPermissions",
            "--disallowedTools", "WebSearch,WebFetch", "--max-budget-usd", str(limits(task)[1])]
     if who != "plain":
@@ -88,7 +93,7 @@ def one(job, a):
     score, detail = grade(task, work)
     open(folder + "/grade.txt", "w").write(detail)
     use = last.get("modelUsage", {}).values()
-    out = {"task": task, "contender": who, "run": a.run, **score, "first_s": first, "final_s": round(wall), "cost_usd": round(last["total_cost_usd"], 2) if last else None,
+    out = {"task": task, "contender": who, "run": run, "model": a.model, "effort": a.effort, **score, "first_s": first, "final_s": round(wall), "cost_usd": round(last["total_cost_usd"], 2) if last else None,
            "output_tokens": sum(u["outputTokens"] for u in use), "helpers": agents, "plugin": None if who == "plain" else fingerprint(a.plugin if who != "cavecrew" else a.cavecrew), "status": "timeout" if late else last["subtype"], "saw_hidden_tests": bool(re.search(r"hidden/(test_hidden|broken|reference)|tasks/_platform", open(folder + "/log.jsonl").read()))}
     json.dump(out, open(result, "w"), indent=1)
     print(json.dumps(out), flush=True)
@@ -98,6 +103,19 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out", required=True); p.add_argument("--run", type=int, default=1); p.add_argument("--cavecrew"); p.add_argument("--plugin", default=os.path.dirname(HERE)); p.add_argument("--model", default="claude-opus-5-6")
     p.add_argument("--effort", default="medium"); p.add_argument("--at-once", type=int, default=2); p.add_argument("jobs", nargs="+")
-    a = p.parse_args(); a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
+    p.add_argument("--repeat", type=int, default=1); p.add_argument("--plan", action="store_true")
+    a = p.parse_args(); a.out = os.path.abspath(a.out)
+    wrong = [j for j in a.jobs if j.count(":") != 1 or j.split(":")[0] not in TASKS or j.split(":")[1] not in CONTENDERS]
+    if wrong or a.repeat < 1 or (not a.cavecrew and any(j.endswith(":cavecrew") for j in a.jobs)):
+        p.error(f"unknown job {wrong}; tasks: {', '.join(TASKS)}; contenders: {', '.join(CONTENDERS)}" if wrong else "--repeat must be 1 or more, and cavecrew needs --cavecrew DIR")
+    # Round by round, so that a run cut short still leaves the same number of builds for everyone.
+    jobs = [(*j.split(":"), n) for n in range(a.run, a.run + a.repeat) for j in a.jobs]
+    if a.plan:
+        todo = [j for j in jobs if not os.path.exists(os.path.join(a.out, "-".join(map(str, j)) + ".json"))]
+        for t, w, n in todo:
+            print(f"{t}-{w}-{n}: at most {limits(t)[0] // 60} minutes and ${limits(t)[1]}")
+        print(f"{len(todo)} builds to do, {len(jobs) - len(todo)} already finished. The cost limits add up to ${sum(limits(j[0])[1] for j in todo)}. Nothing was started.")
+        sys.exit()
+    os.makedirs(a.out, exist_ok=True)
     with ThreadPoolExecutor(a.at_once) as pool:
-        list(pool.map(lambda j: one(j, a), a.jobs))
+        list(pool.map(lambda j: one(j, a), jobs))

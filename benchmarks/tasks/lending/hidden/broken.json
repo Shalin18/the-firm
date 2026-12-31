@@ -1,0 +1,22 @@
+[
+ ["losses are forgotten", "losses = max(0., losses - pretax)", "losses = 0.", "test_L02_losses_carry_forward"],
+ ["a loss gives money back", "t[\"tax_rate\"] * max(0., pretax - losses) if pretax > 0 else 0.", "t[\"tax_rate\"] * (pretax - losses)", "test_L02_losses_carry_forward"],
+ ["inventory from revenue", "cogs * t[\"days_inventory\"] / 365", "revenue * t[\"days_inventory\"] / 365", "test_L03_working_capital"],
+ ["interest on the closing balance", "(s[\"term_loan\"] + term) / 2", "term", "test_L04_average_interest"],
+ ["revolver interest on the opening balance", "(s[\"revolver\"] + revolver) / 2", "s[\"revolver\"]", "test_L05_draws_what_is_needed"],
+ ["repays more than is owed", "max(0., s[\"term_loan\"] - y[\"repayment\"])", "s[\"term_loan\"] - y[\"repayment\"]", "test_L04_loan_never_below_zero"],
+ ["revolver without a limit", "lo, hi = 0., t[\"revolver_limit\"]", "lo, hi = 0., 1e9", "test_L05_limit_reached"],
+ ["revolver never repaid", "lo, hi = 0., t[\"revolver_limit\"]", "lo, hi = min(s[\"revolver\"], t[\"revolver_limit\"]), t[\"revolver_limit\"]", "test_L05_spare_cash_repays"],
+ ["dividends left out of equity", "s[\"equity\"] + net - y[\"dividends\"]", "s[\"equity\"] + net", "test_L06_balances_every_year"],
+ ["no EBITDA is not a breach", "(debt is None or debt >", "(debt is not None and debt >", "test_L07_no_ebitda_is_a_breach"],
+ ["at the limit is a breach", "cover < t[\"min_interest_cover\"] - 1e-9", "cover <= t[\"min_interest_cover\"]", "test_L07_exactly_at_the_limit"],
+ ["losses used in the value", "t[\"tax_rate\"] * max(0., ebit) - y[\"capex\"]", "tax - y[\"capex\"]", "test_L08_value"],
+ ["last year not grown", "rows[-1][\"fcf\"] * (1 + g)", "rows[-1][\"fcf\"]", "test_L08_value"],
+ ["headroom skips a failure", "            break\n", "            continue\n", "test_L09_a_gap_ends_it"],
+ ["miss applied every year again", "plan *= 1 + y[\"growth\"]; revenue = plan * (1 - miss / 100)", "plan *= (1 + y[\"growth\"]) * (1 - miss / 100); revenue = plan", "test_L09_headroom"],
+ ["refer is never given", "head < 10", "head < 0", "test_L10_verdict"],
+ ["an extra field", "\"headroom_pct\": head,", "\"headroom_pct\": head, \"note\": \"\",", "test_L11_exact_fields"],
+ ["true counts as a number", "isinstance(v, bool) or ", "", "test_L12_wrong_input"],
+ ["balance not checked", "> .01 + 1e-9", "> 1e9", "test_L12_wrong_input"],
+ ["negative growth refused", "SIGNED = {\"growth\", ", "SIGNED = {", "test_L12_what_is_allowed"]
+]

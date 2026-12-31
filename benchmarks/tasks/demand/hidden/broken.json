@@ -1,0 +1,17 @@
+[
+ ["first of repeated rows counts", "        kept[k] = line, int", "        if k not in kept: kept[k] = line, int", "test_D01_last_of_repeated_rows"],
+ ["impossible units accepted", "r\"\\d{1,15}\"", "r\"-?\\d{1,15}\"", "test_D01_rows_that_cannot_be_used"],
+ ["empty shelves count as low demand", "use = [x for x in rows if x[2]] or rows", "use = rows", "test_D02_empty_shelves_do_not_lower_the_forecast"],
+ ["an extra field", "\"issues\": issues}", "\"issues\": issues, \"model\": 1}", "test_D03_exact_output"],
+ ["same weekday last week", "        v = s.at(d, promo, holiday); f", "        v = math.log(s.rule.get(d.weekday(), 0) + 1); f", "test_D04_better_than_the_plain_rule"],
+ ["no weekdays", "s.week[d] += average", "s.week[d] += 0 * average", "test_D04_better_than_the_plain_rule"],
+ ["promotions ignored", "+ s.promo * promo", "", "test_D04_promotions_and_holidays"],
+ ["holidays ignored", "+ s.holiday * holiday", "", "test_D04_promotions_and_holidays"],
+ ["range far too narrow", "f(v + max(0, s.high))", "f(v + max(0, s.high) / 9)", "test_D05_range"],
+ ["range far too wide", "f(v + max(0, s.high))", "f(v + 3)", "test_D05_range"],
+ ["the backtest saw the answers", "Model(before), plain(before)", "Model(rows), plain(before)", "test_D06_the_backtest_is_honest"],
+ ["plain rule saw the answers", "Model(before), plain(before)", "Model(before), plain(rows)", "test_D06_plain_error"],
+ ["27 days instead of 28", "end - timedelta(27)", "end - timedelta(26)", "test_D06_plain_error"],
+ ["short history fails", "models = {i: Model(items[i]) for i in sorted({i for i, _ in ask}) if i in items}", "models = {i: Model(items[i]) for i in sorted({i for i, _ in ask}) if i in items and len(items[i]) > 5}", "test_D07_short_history"],
+ ["repeated plan rows accepted", " or (x[\"item\"], d) in ask:", ":", "test_D09_wrong_input"]
+]

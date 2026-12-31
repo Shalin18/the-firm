@@ -1,6 +1,6 @@
 # Benchmark: real-world projects
 
-Does The Firm produce better work than Claude Code alone, or than another subagent plugin? These six projects are small versions of systems people rely on around the world.
+Does The Firm produce better work than Claude Code alone, or than another subagent plugin? These projects are small versions of systems people rely on around the world.
 
 | Project | What it is | What can go wrong | Hidden tests |
 |---|---|---|---|
@@ -10,10 +10,14 @@ Does The Firm produce better work than Claude Code alone, or than another subage
 | [microgrid](tasks/microgrid/brief/spec.md) | Solar, battery and diesel schedule for a village | Impossible schedules, wasted fuel | 16 |
 | [reconcile](tasks/reconcile/brief/spec.md) | Matching bank payments to an exporter's invoices | Misread amounts, money applied to the wrong invoice | 17 |
 | [queue](tasks/queue/brief/spec.md) | Job queue shared by several workers | The same job done twice, lost work after a crash | 18 |
+| [lending](tasks/lending/brief/spec.md) | Can a company carry its debt? Linked statements, covenants and value | A loan that should be refused, a balance that does not balance | 26 |
+| [demand](tasks/demand/brief/spec.md) | Sales forecast for shops, with ranges and an honest backtest | Empty shelves read as low demand, a test that saw the answers | 15 |
+
+`lending` and `demand` are new and **nobody has built them yet**. The Firm was never tuned on them. They are meant for work that the Financial Analyst and the Data and AI Specialist cover, but the Lead decides who works, so check with `compare.py` whether they took part.
 
 ### Complete platforms
 
-The six projects above are small. These four are complete products with several roles, sign-in, screens, an audit log and recovery after a crash. So far, `mid` and `max` have each built the first one once: see the [pilot](results/platform-pilot/README.md). Two versions of `max` have each built the third one, `reconcile-platform`: see the [comparison](results/max-1.3.1/README.md).
+The projects above are small. These four are complete products with several roles, sign-in, screens, an audit log and recovery after a crash. So far, `mid` and `max` have each built the first one once: see the [pilot](results/platform-pilot/README.md). Two versions of `max` have each built the third one, `reconcile-platform`: see the [comparison](results/max-1.3.1/README.md).
 
 | Platform | What it is | Hidden tests |
 |---|---|---|
@@ -25,6 +29,8 @@ The six projects above are small. These four are complete products with several 
 Every numbered rule has at least one test. A reference solution passes all tests, and the tests notice when single rules are broken on purpose: `python3 benchmarks/tasks/_platform/check.py permits-platform --broken`. The tests need Google Chrome. Each build may take up to 2 hours and $60, the same for every contender. Screens also get a [separate score](tasks/_platform/screens.md).
 
 ## Results
+
+[Screen rules against 1.3.8](results/screens-1.3.8/README.md) compares all three levels with and without new rules for screens.
 
 [Levels in version 1.2](results/levels-1.2/README.md) compares `base`, `mid` and `max` with Claude Code alone on four projects.
 
@@ -52,6 +58,8 @@ python3 benchmarks/run.py --out /tmp/firm-bench permits:plain permits:firm
 
 By default the plugin in this copy of the repository is tested. `--plugin DIR` tests another one, and each result records its version and a fingerprint of its files.
 
+Add `--plan` to see the builds with their time and cost limits before anything starts, and `--repeat 3` for three builds of each. To test a version fairly, give `--plugin` a copy that nobody edits meanwhile.
+
 The levels are `permits:base`, `permits:mid` and `permits:max`. For Claude Code on Sonnet, add `--model claude-sonnet-5-6` and use `permits:plain`. To attack a finished server:
 
 ```bash
@@ -62,4 +70,29 @@ To check your own solution against one project:
 
 ```bash
 TARGET=/path/to/your/solution python3 benchmarks/tasks/permits/hidden/test_hidden.py
+```
+
+## Tools that cost nothing
+
+**Compare results.** Prints the average and range for each project, the tests that failed, who took part and a verdict:
+
+```bash
+python3 benchmarks/compare.py old=/tmp/bench-old new=/tmp/bench-new
+```
+
+It names no winner with fewer than 3 builds on each side of a project. Plan at least 3 builds of two projects, or 4 of one: with 3 of one project, chance can never be ruled out. "No clear difference" does not prove that two versions are equal.
+
+**Look at the screens** of a complete platform, at 375 and 1280 pixels, as each kind of user:
+
+```bash
+python3 benchmarks/screens.py check permits-platform /tmp/bench-new/permits-platform-mid-1/work /tmp/shots-new
+python3 benchmarks/screens.py blind permits-platform /tmp/shots-old /tmp/shots-new --to /tmp/review --key /tmp/key.json
+```
+
+The first counts faults such as cut-off or broken words, poor contrast and fields without a label, and takes pictures. The second mixes the pictures for a blind review. No faults does not mean good screens.
+
+**Check the tests themselves.** The reference solution must pass, and a test must notice each fault that is planted in it:
+
+```bash
+python3 benchmarks/check_task.py lending demand
 ```

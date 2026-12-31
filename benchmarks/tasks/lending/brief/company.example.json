@@ -1,0 +1,10 @@
+{
+ "base": {"revenue": 12000, "cash": 600, "receivables": 1500, "inventory": 1100, "fixed_assets": 5200, "payables": 900, "term_loan": 3500, "revolver": 200, "equity": 3800},
+ "years": [
+  {"growth": 0.06, "cogs_pct": 0.62, "opex_pct": 0.24, "capex": 900, "depreciation": 650, "repayment": 500, "dividends": 100},
+  {"growth": 0.05, "cogs_pct": 0.615, "opex_pct": 0.24, "capex": 800, "depreciation": 680, "repayment": 500, "dividends": 150},
+  {"growth": 0.04, "cogs_pct": 0.61, "opex_pct": 0.235, "capex": 700, "depreciation": 690, "repayment": 500, "dividends": 200}
+ ],
+ "terms": {"tax_rate": 0.25, "days_receivable": 45, "days_inventory": 50, "days_payable": 40, "term_rate": 0.07, "revolver_rate": 0.09, "revolver_limit": 1500, "min_cash": 400, "max_net_debt_to_ebitda": 3.0, "min_interest_cover": 2.5},
+ "valuation": {"wacc": 0.1, "terminal_growth": 0.02}
+}
