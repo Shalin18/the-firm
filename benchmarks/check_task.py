@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def solution(task, folder):
     """What a contender would hand in: the brief's files and the reference."""
-    shutil.copytree(f"{HERE}/tasks/{task}/brief", folder, dirs_exist_ok=True); hidden = f"{HERE}/tasks/{task}/hidden"
+    shutil.copytree(f"{HERE}/tasks/{task}/brief", folder, dirs_exist_ok=True); hidden = f"{HERE}/tasks/{task.removesuffix('-open')}/hidden"  # a brief without the traps has the same solution
     if os.path.isdir(hidden + "/reference"):  # finished files instead of a program
         shutil.copytree(hidden + "/reference", folder, dirs_exist_ok=True)
     else:
@@ -24,9 +24,10 @@ def solution(task, folder):
 
 def make(task, folder):
     """What is too large to keep, such as a film, is made here from its source."""
-    script = f"{HERE}/tasks/{task}/hidden/make.py"
-    if os.path.exists(script):
-        subprocess.run([sys.executable, "-B", script, folder], check=True, timeout=400)
+    for kind in dict.fromkeys((task.removesuffix("-open"), task)):
+        script = f"{HERE}/tasks/{kind}/hidden/make.py"
+        if os.path.exists(script):
+            subprocess.run([sys.executable, "-B", script, folder], check=True, timeout=400)
 
 
 def run(task, ready, tests=(), fault=None):
@@ -58,8 +59,11 @@ def check_ready(task, ready):
         with open(f"{HERE}/tasks/{task}/{p}", encoding="utf-8") as f:
             return f.read()
     faults, names = json.loads(read("hidden/broken.json")), re.findall(r"def (test_\w+)", read("hidden/test_hidden.py")); problems = []
+    if "class T(P.T)" in read("hidden/test_hidden.py"):  # builds on the tests of the full brief
+        with open(f"{HERE}/tasks/{task.removesuffix('-open')}/hidden/test_hidden.py", encoding="utf-8") as f:
+            names = sorted({*names, *re.findall(r"def (test_\w+)", f.read())} - set(re.findall(r"(test_\w+) =", read("hidden/test_hidden.py"))))
     rules = {m[0] + str(int(m[1:])) for m in re.findall(r"\*\*([A-Z]\d+) ", read("brief/spec.md"))}; tested = {m[0] + str(int(m[1:])) for n in names for m in re.findall(r"^test_([A-Z]\d+)_", n)}
-    problems += [f"rule {r} has no test" for r in sorted(rules - tested)] + [f"tests for {r}, which is not a rule" for r in sorted(tested - rules)]
+    problems += [] if task.endswith("-open") else [f"rule {r} has no test" for r in sorted(rules - tested)] + [f"tests for {r}, which is not a rule" for r in sorted(tested - rules)]
     with ThreadPoolExecutor(4) as pool:
         parts = list(pool.map(lambda n: run(task, ready, names[n::4]), range(4)))
     problems += [f"the reference fails {f}: {log[-1500:]}" for f, log in parts if f or "\nOK" not in log]
@@ -70,7 +74,7 @@ def check_ready(task, ready):
             return None if test in run(task, ready, [test], (old, new, file[0] if file else None))[0] else f"fault {name!r} is not noticed by {test}"
         except LookupError as e:
             return f"fault {name!r}: {e}"
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(2 if task.startswith("film") else 4) as pool:  # recording films needs memory
         missed = [x for x in pool.map(one, faults) if x]
     print(f"{task}: {len(names)} tests, {len(rules)} rules, reference {'FAILS' if any(p.startswith('the reference') for p in problems) else 'passes'}, faults noticed: {len(faults) - len(missed)} of {len(faults)}", flush=True)
     return problems + missed

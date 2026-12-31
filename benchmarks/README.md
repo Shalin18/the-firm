@@ -19,6 +19,8 @@ Does The Firm produce better work than Claude Code alone, or than another subage
 
 The last six are new, and The Firm was never tuned on them. `mid` and plain Claude Code have built `pumps`, `launch`, `release` and `film` once each: [both passed everything, and the Lead called none of the four roles](results/roles-1.3.9/README.md). Nobody has built `lending` and `demand` yet. Each is work for one role that has not been measured: `lending` for the Financial Analyst, `demand` for the Data and AI Specialist, `pumps` for the Domain Engineer, `release` for the Release Engineer, `launch` for the Marketer and `film` for the Cinematographer. The Lead decides who works, so check with `compare.py` whether that person took part: if not, the result says nothing about the role.
 
+**The same four as a customer would ask.** `pumps-open`, `release-open`, `launch-open` and `film-open` have a short brief that does not mention the traps. Their tests ask only for what a professional would do unasked, with wide limits where professionals differ. The contender `named` is `mid` with the specialist asked for by name, as in `pumps-open:named`, so that the role is really measured.
+
 `launch` and `film` ask for finished work, not for a program. Their hidden tests check rules, lengths, sources, arithmetic and pictures. Whether the copy persuades or the film is beautiful is judged separately, blind, with the questions in `hidden/review.md`. A program cannot read the words in a film: it trusts the maker's list, and the reviewer compares.
 
 ### Complete platforms

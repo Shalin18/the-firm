@@ -1,0 +1,9 @@
+{
+ "search_ads": [{"id": "", "channel": "id from the notes", "headlines": ["", "", ""], "descriptions": ["", ""], "link": ""}],
+ "social_posts": [{"id": "", "channel": "id from the notes", "text": "", "alt": "describes the picture", "link": ""}],
+ "emails": [{"id": "", "list": "id from the notes", "subject": "", "preheader": "", "body": "", "link": ""}],
+ "page": {"title": "title of the page in search results", "description": "description in search results", "headline": "", "sections": [{"heading": "", "text": ""}], "faq": [{"question": "", "answer": ""}], "button": ""},
+ "budget": [{"channel": "id from the notes", "euros": 0}],
+ "test": {"headline_a": "", "headline_b": "", "visitors_each": 0, "days": 0},
+ "for_you": [""]
+}

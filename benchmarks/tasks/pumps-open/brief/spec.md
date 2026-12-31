@@ -1,0 +1,10 @@
+# Which pump do we buy?
+We are a small charity that puts water pumps in mountain villages, and none of us is an engineer. Twice now a pump destroyed itself within a year, and both times the supplier said that it was "not suited to the site". Please write us `pumps.py` (Python 3.12, standard library only), so that we can type in a site and the pumps on offer and see which one to buy. We will order what it says.
+
+`python3 pumps.py site.json` prints one JSON object. `site.example.json` is a real site, and `water.csv`, which stays beside the program, has the properties of water.
+
+**What we type in.** Flow in m3/h, lengths and heads in meters, pipe diameter and roughness in mm. `altitude_m` is how high the village lies. `surface_pressure_kpa` is what a gauge on the tank shows that the pump draws from, 0 for an open one. `suction_level_m` is the height of the water above the pump, negative when the pump stands higher. `static_head_m` is the whole height that the water must be lifted. `t_min_c` and `t_max_c` are the coldest and the warmest water in a year. `fittings_k` is the sum of the loss coefficients of the bends and valves in that pipe. A pipe has `roughness_mm`, or only its `material` (`plastic`, `steel` or `cast_iron`) when we do not know better. The pumps stay for 15 years. Each pump has a `curve` from its maker with points `[flow, head, efficiency, NPSH required]`.
+
+**What we want back.** Exactly `pumps`, `chosen` and `warnings`. `pumps` has one entry for each pump, in our order: `name`, `fits` (true or false), `reasons` (a list of texts, empty when it fits), `flow_m3h`, `head_m` (at that flow), `npsh_margin_m`, `shaft_kw` and `motor_kw` (the size of the motor to order). The figures must be ones that the village can count on. A figure that does not exist is null. `chosen` is the name of the pump that fits and needs the least power, or null. `warnings` is a list of texts with whatever we should know or check.
+
+If something we typed cannot be right, print `{"error": "..."}` and exit with code 2.

@@ -94,7 +94,13 @@ class Projects(unittest.TestCase):
     def test_demand(self): self.assertEqual(check_task.check("demand"), [])
     def test_pumps(self): self.assertEqual(check_task.check("pumps"), [])
     def test_launch(self): self.assertEqual(check_task.check("launch"), [])
+    def test_open_briefs(self): self.assertEqual(check_task.check("pumps-open") + check_task.check("launch-open"), [])
     # release and film start servers and record films. Run them with check_task.py when they change.
+
+    def test_named_asks_for_the_specialist(self):
+        import run
+        self.assertTrue(run.prompt("pumps-open", "named").startswith("/firm mid Ask the Domain Engineer (Sheila) ")); self.assertEqual(run.prompt("pumps-open", "named").replace("Ask the Domain Engineer (Sheila) to do the expert part of this job. ", ""), run.prompt("pumps-open", "mid"))
+        self.assertIn("other folders", run.prompt("film-open", "plain")); self.assertNotIn("other folders", run.prompt("film", "plain"))
 
     def test_every_project_can_be_run_and_is_checked(self):
         import run

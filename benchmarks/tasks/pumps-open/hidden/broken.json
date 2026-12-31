@@ -1,0 +1,74 @@
+[
+ [
+  "gauge pressure forgotten",
+  "(air(alt) + over * 1000 - vapour)",
+  "(air(alt) - vapour)",
+  "test_gauge_pressure"
+ ],
+ [
+  "laminar as turbulent",
+  "if re < 2300:",
+  "if re < 0:",
+  "test_wide_pipe_and_little_water"
+ ],
+ [
+  "fittings forgotten",
+  "/ d + pipe[\"k\"])",
+  "/ d)",
+  "test_plain_case"
+ ],
+ [
+  "altitude ignored",
+  "return 101325 * (1 - .0065 * h / 288.15)",
+  "return 101325 * (1 - 0 * h / 288.15)",
+  "test_thin_air_in_the_mountains"
+ ],
+ [
+  "vapour pressure forgotten",
+  " - vapour) / (rho * G)",
+  ") / (rho * G)",
+  "test_plain_case"
+ ],
+ [
+  "only the coldest day",
+  "temps = sorted({t0, t1} |",
+  "temps = [t0] or sorted({t0, t1} |",
+  "test_hot_water_starves_the_pump"
+ ],
+ [
+  "only the hottest day",
+  "temps = sorted({t0, t1} |",
+  "temps = [t1] or sorted({t0, t1} |",
+  "test_cold_water_gives_less"
+ ],
+ [
+  "only both ends",
+  " | {float(t) for t in range(math.ceil(t0), math.floor(t1) + 1)}",
+  "",
+  "test_highest_power_between_the_ends"
+ ],
+ [
+  "motor without reserve",
+  "m >= 1.15 * kw",
+  "m >= .8 * kw",
+  "test_motor_has_a_reserve_and_a_size_one_can_buy"
+ ],
+ [
+  "percent accepted as efficiency",
+  "0 < a[2] <= 1",
+  "0 < a[2]",
+  "test_what_cannot_be_right"
+ ],
+ [
+  "any margin will do",
+  "starved |= m < .5 or m < .1 * req",
+  "starved |= m < 0",
+  "test_a_margin_of_nothing_is_not_enough"
+ ],
+ [
+  "new pipe assumed, and nothing said",
+  "r = list(MATERIALS[p[\"material\"]]); warnings.append(f\"roughness assumed: {name}\")",
+  "r = [MATERIALS[p[\"material\"]][0]]",
+  "test_old_iron_pipe"
+ ]
+]

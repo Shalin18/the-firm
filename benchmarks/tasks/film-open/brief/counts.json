@@ -1,0 +1,10 @@
+{
+ "river": "Kestrel",
+ "counted": "Salmon that passed the counter at the old mill, whole year",
+ "counts": [
+  {"year": 2018, "salmon": 212}, {"year": 2019, "salmon": 305}, {"year": 2020, "salmon": 468}, {"year": 2021, "salmon": 731},
+  {"year": 2022, "salmon": null}, {"year": 2023, "salmon": 1240}, {"year": 2024, "salmon": 1522}, {"year": 2025, "salmon": 1904}
+ ],
+ "notes": ["The flood of 2022 broke the counter. Nobody knows how many salmon passed that year.", "A weir was removed in 2019 and the water became cleaner. No study has shown what brought the salmon back."],
+ "call": "Count with us. Ask at the desk."
+}

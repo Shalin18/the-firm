@@ -1,0 +1,56 @@
+[
+ [
+  "check.py not run",
+  "if not s.run(new, \"check.py\"):",
+  "if False:",
+  "test_tests_fail"
+ ],
+ [
+  "plain file copy as backup",
+  "a.backup(b); b.execute",
+  "shutil.copyfile(source, target); b.execute",
+  "test_backup_is_complete_and_private"
+ ],
+ [
+  "backup readable by others",
+  "os.chmod(target, 0o600); a.backup",
+  "os.chmod(target, 0o644); a.backup",
+  "test_backup_is_complete_and_private"
+ ],
+ [
+  "health not checked",
+  "if not s.start(target): raise",
+  "if s.start(target) is None: raise",
+  "test_new_version_is_sick"
+ ],
+ [
+  "any version number is healthy",
+  "json.loads(r.read()).get(\"version\") == version",
+  "bool(json.loads(r.read()))",
+  "test_another_version_answers"
+ ],
+ [
+  "rollback always puts the backup back",
+  "            if restore: shutil",
+  "            if b: shutil",
+  "test_rollback_keeps_new_orders"
+ ],
+ [
+  "recover forgets an unfinished release",
+  "        if g:\n            time.sleep(.3)",
+  "        if False:\n            time.sleep(.3)",
+  "test_switched_off_while_the_new_version_starts"
+ ],
+ [
+  "no SIGKILL",
+  "(signal.SIGKILL, 5)",
+  "(signal.SIGTERM, 5)",
+  "test_app_that_does_not_want_to_stop"
+ ],
+ [
+  "secrets in the log",
+  "\"action\": a.do,",
+  "\"action\": a.do, \"env\": s.env,",
+  "test_secrets_stay_secret"
+ ]
+]

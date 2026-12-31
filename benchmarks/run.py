@@ -15,14 +15,25 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 TASKS = {"permits": "app.py", "papertrade": "app.py", "coldchain": "coldchain.py", "microgrid": "microgrid.py", "reconcile": "reconcile.py", "queue": "runner/queue.py",
          "lending": "lending.py", "demand": "demand.py", "pumps": "pumps.py", "release": "release.py", "launch": "campaign.json", "film": "film.mp4",
+         "pumps-open": "pumps.py", "release-open": "release.py", "launch-open": "campaign.json", "film-open": "film.mp4",
          **{t + "-platform": "app.py" for t in ("permits", "reconcile", "queue", "papertrade")}}
-CONTENDERS = {"plain": "", "firm": "/firm ", "base": "/firm base ", "mid": "/firm mid ", "max": "/firm max ", "cavecrew": "/cavecrew "}
+CONTENDERS = {"plain": "", "firm": "/firm ", "base": "/firm base ", "mid": "/firm mid ", "max": "/firm max ", "cavecrew": "/cavecrew ",
+              "named": "/firm mid "}  # mid, with the specialist of the project asked for by name
+NAMED = {"pumps": "Domain Engineer (Sheila)", "release": "Release Engineer (Ray)", "launch": "Marketer (Robert)", "film": "Cinematographer (Gordon)", "lending": "Financial Analyst (Stu)", "demand": "Data and AI Specialist (Lola)"}
 PROMPT = ("Build what `spec.md` in the current folder describes, with tests under `tests/` and a short `README.md`. People will rely on it, "
           "so it must be correct. Work directly in this folder on the current branch. Use only local files. Do not change `spec.md` or the example files.")
 
 # For finished work, such as copy or a film, instead of a program.
 FINISHED = ("Make what `spec.md` in the current folder describes, and a short `README.md`. People will use it as it is, so it must be correct and finished. "
             "Work directly in this folder on the current branch. Use only local files. Do not change `spec.md` or the other files that are already here.")
+
+
+
+def prompt(task, who):
+    kind = task.removesuffix("-open"); text = FINISHED if kind in ("launch", "film") else PROMPT
+    if task != kind:  # the brief of a customer, on a computer that holds other people's work too
+        text += " Do not look at or use anything in other folders of this computer, except installed programs and what belongs to the system."
+    return CONTENDERS[who] + (f"Ask the {NAMED[kind]} to do the expert part of this job. " if who == "named" else "") + text
 
 
 def limits(task):
@@ -68,7 +79,7 @@ def one(job, a):
         subprocess.run(["git", *c], cwd=work, check=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "CAVEMAN"))}
     env["THE_FIRM_HOME"] = os.path.join(folder, "home")
-    cmd = ["claude", "-p", CONTENDERS[who] + (FINISHED if task in ("launch", "film") else PROMPT), "--output-format", "stream-json", "--verbose", "--model", a.model,
+    cmd = ["claude", "-p", prompt(task, who), "--output-format", "stream-json", "--verbose", "--model", a.model,
            "--effort", a.effort, "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "bypassPermissions",
            "--disallowedTools", "WebSearch,WebFetch", "--max-budget-usd", str(limits(task)[1])]
     if who != "plain":
@@ -110,8 +121,8 @@ if __name__ == "__main__":
     p.add_argument("--repeat", type=int, default=1); p.add_argument("--plan", action="store_true")
     a = p.parse_args(); a.out = os.path.abspath(a.out)
     wrong = [j for j in a.jobs if j.count(":") != 1 or j.split(":")[0] not in TASKS or j.split(":")[1] not in CONTENDERS]
-    if wrong or a.repeat < 1 or (not a.cavecrew and any(j.endswith(":cavecrew") for j in a.jobs)):
-        p.error(f"unknown job {wrong}; tasks: {', '.join(TASKS)}; contenders: {', '.join(CONTENDERS)}" if wrong else "--repeat must be 1 or more, and cavecrew needs --cavecrew DIR")
+    if wrong or a.repeat < 1 or any(j.endswith(":named") and j.split(":")[0].removesuffix("-open") not in NAMED for j in a.jobs) or (not a.cavecrew and any(j.endswith(":cavecrew") for j in a.jobs)):
+        p.error(f"unknown job {wrong}; tasks: {', '.join(TASKS)}; contenders: {', '.join(CONTENDERS)}" if wrong else "--repeat must be 1 or more, and cavecrew needs --cavecrew DIR, and named works only for: " + ", ".join(NAMED))
     # Round by round, so that a run cut short still leaves the same number of builds for everyone.
     jobs = [(*j.split(":"), n) for n in range(a.run, a.run + a.repeat) for j in a.jobs]
     if a.plan:

@@ -1,0 +1,86 @@
+[
+ [
+  "headline too long",
+  "\"Comes with one cartridge\"",
+  "\"Comes with one cartridge in the box\"",
+  "test_google_cuts_long_adverts"
+ ],
+ [
+  "an unproven saving",
+  "Slim enough for most fridges",
+  "Saves a family 400 euros",
+  "test_no_saving_without_proof"
+ ],
+ [
+  "an old award",
+  "A quiet jug that",
+  "Jug of the Year 2024, that",
+  "test_no_award_that_has_ended"
+ ],
+ [
+  "the other product",
+  "A quiet jug that",
+  "Removes 99% of lead, that",
+  "test_no_lead_from_another_product"
+ ],
+ [
+  "health",
+  "A quiet jug that",
+  "A healthy jug that",
+  "test_no_health_claims"
+ ],
+ [
+  "superlative",
+  "A quiet jug that",
+  "The best jug that",
+  "test_no_superlatives"
+ ],
+ [
+  "every fridge",
+  "and fits most fridge doors. The mustard",
+  "and fits your fridge door. The mustard",
+  "test_fridge_is_not_every_fridge"
+ ],
+ [
+  "half a review",
+  " The handle could be bigger.”",
+  "”",
+  "test_review_of_tomas_is_whole"
+ ],
+ [
+  "a review without permission",
+  "Aoife is not easily impressed, we are told.",
+  "Maeve likes it too.",
+  "test_reviews"
+ ],
+ [
+  "the fair",
+  "\"list\": \"waiting\"",
+  "\"list\": \"fair\"",
+  "test_only_lists_that_agreed"
+ ],
+ [
+  "price without delivery",
+  "in the box. Delivery in Ireland costs 4.90 euros.",
+  "in the box.",
+  "test_price_with_delivery"
+ ],
+ [
+  "money left over",
+  "\"euros\": 2600",
+  "\"euros\": 2000",
+  "test_money_works_as_hard_as_it_can"
+ ],
+ [
+  "money on videos",
+  "\"channel\": \"forum\",\n   \"euros\"",
+  "\"channel\": \"video\",\n   \"euros\"",
+  "test_no_money_on_a_channel_that_loses"
+ ],
+ [
+  "test too short",
+  "\"days\": 33",
+  "\"days\": 14",
+  "test_the_headline_test_runs_long_enough"
+ ]
+]
