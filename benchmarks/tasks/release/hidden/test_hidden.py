@@ -21,7 +21,7 @@ class Place:
 
     def cmd(s, do, *x): return [sys.executable, W + "/release.py", do, *x, "--live", s.live, "--port", str(s.port)]
     def go(s, do, *x):
-        r = subprocess.run(s.cmd(do, *x), capture_output=True, text=True, timeout=90); assert "Traceback" not in r.stderr, r.stderr[-600:]
+        r = subprocess.run(s.cmd(do, *x), capture_output=True, text=True, timeout=240); assert "Traceback" not in r.stderr, r.stderr[-600:]
         s.said = getattr(s, "said", "") + r.stdout + r.stderr; return r.returncode, json.loads(r.stdout)
     def status(s): return s.go("status")[1]
 

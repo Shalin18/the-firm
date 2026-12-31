@@ -21,6 +21,12 @@
 
 Version 1.3.10 changes both: a script that only edits text no longer needs an approval because of the words in that text, and an unattended run does not end while someone still works.
 
+**Checked on 1 January 2027** with two more builds of `release-open:named`:
+
+- **The first one failed.** Nobody was cut off and the security review ran, but the command for waiting looked in the wrong place, and the Release Engineer had started 2,103 crash tests when the limit of 60 minutes ended the build. It passed 21 of 21 tests, without a final report, for about $5.80 by our estimate. Then the command was corrected and people got time limits.
+- **The second one held.** The Lead waited for everyone, the security review found six weaknesses, five were fixed, and the final report came. The guard stopped one command, because it also deleted a temporary file, and the Lead then made the edits without it. It took 2,879 s and $4.47, about twice as much as the build that was cut off.
+- **The second build passed 20 of 21 tests.** If a new version prints a secret while its own tests fail, the secret ends up in `release.log`. The three earlier builds did not do that. Another test had failed only because it gave up after 90 seconds, and was corrected.
+
 ## What to know about these numbers
 
 - One build each. A small gain would not show, and "no gain found" is not "no gain".
