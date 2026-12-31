@@ -172,7 +172,7 @@ class Permits(App):
         return {"received": n("received"), "approved": len(days), "rejected": n("status='rejected' AND decided"), "overdue": sum(map(s.late, s.q("SELECT * FROM apps"))), "median_working_days": round(float(median(days)), 1) if days else None}
 
     # ---- screens ----
-    def nav(s, u): return [("Register", "/"), ("Applications", "/applications")] + [("New application", "/applications/new")] * (u["role"] == ME) + [("Work list", "/queue")] * (u["role"] == "officer")
+    def nav(s, u): return [("Register", "/"), ("Applications", "/applications")] + [("New application", "/applications/new")] * (u["role"] == ME) + [("Work list", "/queue")] * (u["role"] == "officer") + [("Holidays", "/holidays")] * (u["role"] == "admin") + [("Figures", "/stats")] * (u["role"] == "director") + [("Audit log", "/audit")] * (u["role"] in ("director", "admin"))
     @route("GET", "/", public=True)
     def register_page(s, r):
         q = r.query.get("q", "").lower(); a = [x for x in s.q("SELECT * FROM apps WHERE permit IS NOT NULL ORDER BY permit DESC") if any(q in t.lower() for t in (s.permit(x), x["title"], x["address"]))]
@@ -193,7 +193,20 @@ class Permits(App):
         if me and a["status"] in ("draft", "returned"): b += upload(u + "/documents", "Plan document", "Upload") + form(u + "/submit", "Submit")
         if me and a["status"] == "awaiting_payment": b += form(u + "/pay", "Pay fee", f'<input type="hidden" name="amount" value="{money(a["fee"] - a["paid"])}">')
         if r.user.get("department") in v["awaiting"] and a["status"] == "in_review": b += form(u + "/decisions", "Record decision", field("Decision", "decision", options=("approve", "request_changes", "reject")), field("Comment", "comments", kind="list"))
+        b += table(("Visit", "Date", "Status", "Note"), [(i["kind"], i["date"], i["status"], i["note"]) for i in v["inspections"]]) if v["permit"] else ""
+        if v["status"] == "approved":
+            booked = [i for i in v["inspections"] if i["status"] == "booked"]; kind = KINDS[sum(i["status"] == "passed" for i in v["inspections"])]
+            if me and not booked: b += form(u + "/inspections", "Book visit", f'<input type="hidden" name="kind" value="{kind}"><p>Next visit: {kind}</p>', field("Visit date", "date", type="date"))
+            if r.user["role"] == "inspector" and booked and booked[0]["date"] <= str(s.today()): b += form(f"/api/inspections/{booked[0]['id']}/result", "Record result", field("Result", "result", options=("pass", "fail")), field("Note", "note"))
         return s.page(r, id, b)
+    @route("GET", "/holidays", "admin")
+    def holidays_page(s, r): return s.page(r, "Holidays", form("/api/holidays", "Add holiday", field("Holiday date", "date", type="date")) + table(("Holiday",), [(h["day"],) for h in s.q("SELECT day FROM holidays ORDER BY day")]))
+    @route("GET", "/stats", "director")
+    def stats_page(s, r):
+        f = s.stats(r) if "from" in r.query else {}
+        return s.page(r, "Figures", f'<form>{field("From", "from", r.query.get("from", ""), type="date")}{field("To", "to", r.query.get("to", ""), type="date")}<button>Show figures</button></form>' + table(("Figure", "Value"), [(k.replace("_", " "), "none" if n is None else n) for k, n in f.items()]))
+    @route("GET", "/audit", "director", "admin")
+    def audit_page(s, r): return s.page(r, "Audit log", table(("Time", "User", "Action", "Target"), [(e["time"], e["user"], e["action"], e["target"]) for e in reversed(s.audit_log(r)["items"])]))
 
 
 if __name__ == "__main__": Permits().main()

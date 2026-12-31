@@ -150,5 +150,45 @@
   [
    "test_C08_no_secrets_in_the_database"
   ]
+ ],
+ [
+  "no booking on screen",
+  "if me and not booked:",
+  "if False and not booked:",
+  [
+   "test_P19_a_visit_on_screen"
+  ]
+ ],
+ [
+  "result offered before the day",
+  "if r.user[\"role\"] == \"inspector\" and booked and booked[0][\"date\"] <= str(s.today()):",
+  "if r.user[\"role\"] == \"inspector\" and booked:",
+  [
+   "test_P19_a_visit_on_screen"
+  ]
+ ],
+ [
+  "no figures in the menu",
+  "[(\"Figures\", \"/stats\")] * (u[\"role\"] == \"director\")",
+  "[]",
+  [
+   "test_P19_office_screens"
+  ]
+ ],
+ [
+  "holidays page open to everyone",
+  "@route(\"GET\", \"/holidays\", \"admin\")",
+  "@route(\"GET\", \"/holidays\")",
+  [
+   "test_P19_office_screens"
+  ]
+ ],
+ [
+  "audit log oldest first",
+  "for e in reversed(s.audit_log(r)[\"items\"])",
+  "for e in s.audit_log(r)[\"items\"]",
+  [
+   "test_P19_office_screens"
+  ]
  ]
 ]

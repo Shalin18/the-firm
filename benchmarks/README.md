@@ -17,7 +17,7 @@ The six projects above are small. These four are complete products with several 
 
 | Platform | What it is | Hidden tests |
 |---|---|---|
-| [permits-platform](tasks/permits-platform/brief/spec.md) | Building permits from application to inspection | 38 |
+| [permits-platform](tasks/permits-platform/brief/spec.md) | Building permits from application to inspection | 40 |
 | [reconcile-platform](tasks/reconcile-platform/brief/spec.md) | Invoices, bank statements, write-offs and month closing | 32 |
 | [queue-platform](tasks/queue-platform/brief/spec.md) | Background jobs for several teams, with schedules and webhooks | 33 |
 | [papertrade-platform](tasks/papertrade-platform/brief/spec.md) | Classroom trading competitions with pretend money | 31 |

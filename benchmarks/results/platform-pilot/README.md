@@ -39,6 +39,10 @@ Found with `probe.py` and `load.py`. The checks in `load.py` were written after 
 
 The user then asked for a new Frontend Engineer, who redesigned only the screens of the finished `mid` build. It took 890 s and about $2.09, calculated from tokens. All 38 tests still passed and the blind score rose from 8 and 10 to 16 and 18. Both reviewers chose it as the most professional look, before `max`. Typed answers were kept and actions confirmed, but the missing inspection screens stayed missing. `mid` and the redesign together cost $5.49 and 1,888 s, so they were cheaper than `max` with the same average score, but slower and less complete.
 
+## The brief changed afterwards
+
+The pilot used the brief with 30 rules and 38 tests. Rule P19 and its two tests were added later, so that the screens for inspections, holidays, figures and the audit log are now asked for. New builds are not comparable with this pilot on those screens.
+
 ## Limits
 
 One build each, so small differences may be chance. The redesign ran on the same computer during part of the `max` build, which may have slowed it. The two reviewers were Claude, not people. The Frontend Engineer had help: the user's complaints, a detailed brief, and the same 45 screens that the reviewers judged. So its score shows that a directed redesign works, not what it would reach alone. The builds could see the names of neighboring folders; their logs show that they opened none of the hidden tests or each other's work.

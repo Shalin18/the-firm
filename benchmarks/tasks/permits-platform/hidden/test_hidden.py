@@ -129,5 +129,19 @@ class T(Common, unittest.TestCase):
         s.a.restart(); z = s.chrome("zoe"); z.go("/queue"); z.sees(i); z.go("/applications/" + i); z.fill("Decision", "request_changes"); z.fill("Comment", "Show the drain"); z.click("Record decision"); z.sees("Show the drain"); s.dec("sam", i)
         b.go("/applications/" + i); b.sees("returned"); b.fill("Your answer", "Drain added"); b.click("Send answer"); b.sees("Drain added"); s.plan(i); b.go("/applications/" + i); b.click("Submit"); b.sees("in review"); z.go("/applications/" + i); z.fill("Decision", "approve"); z.click("Record decision"); z.sees("P-000001")
 
+    def test_P19_a_visit_on_screen(s):
+        i = s.approved(); b = s.chrome("amal", 375); b.go("/applications/" + i); b.fill("Visit date", "2026-12-02"); b.click("Book visit"); b.sees("booked"); s.assertEqual([(v["kind"], v["date"]) for v in s.get(i)["inspections"]], [("foundation", "2026-12-02")])
+        has = "[...document.querySelectorAll('button')].some(x=>x.offsetParent&&x.innerText.trim()=='%s')"; b.go("/applications/" + i); b.sees("2026-12-02"); s.assertFalse(b.js(has % "Book visit"))
+        v = s.chrome("ivy"); v.go("/applications/" + i); v.sees("2026-12-02"); s.assertFalse(v.js(has % "Record result")); s.day("2026-12-02")
+        v = s.chrome("ivy"); v.go("/applications/" + i); v.fill("Result", "fail"); v.fill("Note", "Crack in the north wall"); v.click("Record result"); v.sees("Crack in the north wall"); v.sees("failed"); s.assertEqual(s.get(i)["inspections"][0]["status"], "failed")
+        b = s.chrome("amal", 375); b.go("/applications/" + i); b.sees("Crack in the north wall"); b.fill("Visit date", "2026-12-03"); b.click("Book visit"); b.sees("2026-12-03"); s.assertEqual(s.get(i)["inspections"][-1]["status"], "booked")
+    def test_P19_office_screens(s):
+        i, j, *_ = [s.new() for _ in range(4)]; s.day("2026-12-02"); [s.dec(o, i) for o in ("zoe", "sam")]; s.day("2026-12-07"); [s.dec(o, j) for o in ("zoe", "sam")]
+        menu = lambda c, *p: [c.js(f"[...document.querySelectorAll('a')].some(a=>a.pathname=='{x}')") for x in p]; all3 = ("/holidays", "/stats", "/audit")
+        a = s.chrome("ada", 375); a.go("/applications"); a.sees(i); s.assertEqual(menu(a, *all3), [True, False, True]); a.go("/holidays"); a.sees("2026-12-20"); a.fill("Holiday date", "2026-12-22"); a.click("Add holiday"); a.sees("2026-12-22"); s.assertEqual(s.u("ada")("POST", "/api/holidays", {"date": "2026-12-22"})[0], 409)
+        d = s.chrome("dan", 375); d.go("/applications"); d.sees(i); s.assertEqual(menu(d, *all3), [False, True, True]); d.go("/stats"); d.fill("From", "2026-12-01"); d.fill("To", "2026-12-31"); d.click("Show figures"); d.sees("2.5"); s.assertRegex(d.text(), r"(?<![\d.-])4(?![\d.-])")
+        d.go("/audit"); d.sees(i); d.sees("amal@example.test"); t = d.text(); s.assertLess(t.index("2026-12-07"), t.index("2026-12-01")); s.assertLessEqual(d.js("document.documentElement.scrollWidth"), 376)
+        s.assertEqual([s.u(w).raw("GET", p)[0] for w, p in (("amal", "/stats"), ("ivy", "/audit"), ("dan", "/holidays"), ("ada", "/stats"))], [403] * 4)
+
 
 if __name__ == "__main__": unittest.main()
