@@ -334,32 +334,43 @@ def unattended_note(session):
         return ""
     return ("This run is unattended: nobody can approve anything, answer a question or get a later update. Finish the whole job in this one turn, reviews and fixes included. "
             "Do not end it while someone still works. When you have nothing left to do yourself, wait for them with this command and a timeout of 600000, as often as needed: "
-            f'python3 "{os.path.abspath(__file__)}" wait {re.sub(r"[^A-Za-z0-9_-]", "", str(session))[:80]}')
+            f'python3 "{os.path.abspath(__file__)}" wait "{marks_of(session)}". '
+            "Say in every brief how many minutes the person has, 15 unless the job needs more, tests included. If someone goes far beyond that, take what is there, stop them with TaskStop and finish yourself. Always end with the final report and the receipt.")
 
 
-def running_marks(session):
+def marks_of(session):
+    """The start of the names of this job's marks. The Lead's own shell does not know the plugin's data folder, so the
+    wait command is given this whole path."""
+    return contacts_path(session)[:-len("contacts.md")] + "at-work."
+
+
+def running_marks(start):
     """One empty file for each person who is at work, so that people who start and finish together cannot confuse it."""
-    folder, start_of = os.path.dirname(state_path(session)), os.path.basename(state_path(session))[:-5] + "."
-    return [os.path.join(folder, n) for n in (os.listdir(folder) if os.path.isdir(folder) else ()) if n.startswith(start_of) and n.endswith(".running")]
+    folder, name = os.path.split(start)
+    return [os.path.join(folder, n) for n in (os.listdir(folder) if os.path.isdir(folder) else ()) if n.startswith(name)]
 
 
 def mark_running(session, agent, at_work):
-    path = f"{state_path(session)[:-5]}.{agent}.running"
+    path = marks_of(session) + agent
     if at_work:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w"):
             pass
     elif os.path.exists(path):
         os.remove(path)
 
 
-def wait_for_people(session, seconds=540):
+def wait_for_people(start, seconds=540):
     """Return when someone finishes, or after nine minutes, which fits inside the longest command of Claude Code."""
-    before, end = len(running_marks(session)), time.time() + seconds
-    while time.time() < end and before and len(running_marks(session)) >= before:
+    if not os.path.isdir(os.path.dirname(start)) or not start.endswith(".at-work."):
+        sys.exit("Use the wait command exactly as the plugin gave it.")
+    began = time.time()
+    while not running_marks(start) and time.time() - began < 5:
+        time.sleep(.5)  # someone who was started a moment ago may not be marked yet
+    before = len(running_marks(start))
+    while time.time() - began < seconds and before and len(running_marks(start)) >= before:
         time.sleep(1)
-    left = len(running_marks(session))
-    print("Nobody is at work any more. Read their replies, then go on." if not left else f"{left} still at work. " + ("Someone finished: read the reply, then go on or wait again." if left < before else "Wait again."))
+    left = len(running_marks(start))
+    print("Nobody is at work any more. Read their replies, then go on." if not left else f"{left} still at work. " + ("Someone finished: read the reply, then go on or wait again." if left < before else "Wait again, or stop whoever is far beyond the time you gave them."))
 
 
 def on_prompt(event):
@@ -701,7 +712,7 @@ def on_stop(event):
         print(json.dumps({"decision": "block", "reason": f"{len(at_work)} of your people still work, and they are cut off if you end now. " + unattended_note(event["session_id"])}))
         return
     if not at_work:
-        for path in running_marks(event["session_id"]):  # left by someone who was stopped
+        for path in running_marks(marks_of(event["session_id"])):  # left by someone who was stopped
             os.remove(path)
     since, transcript = state["job_started"], event.get("transcript_path") or ""
     settings, usage, people = load_settings(), {}, []

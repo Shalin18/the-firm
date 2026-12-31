@@ -437,8 +437,8 @@ class Unattended(unittest.TestCase):
 
     def test_the_lead_is_told_and_held(self):
         for level in ("mid", "base", "max"):
-            note = self.run_firm("prompt", prompt=f"/firm {level} go"); self.assertIn("unattended", note); self.assertIn("firm.py\" wait s1", note)
-            busy = [{"type": "subagent"}]; held = json.loads(self.run_firm("stop", background_tasks=busy)); self.assertEqual(held["decision"], "block"); self.assertIn("wait s1", held["reason"])
+            note = self.run_firm("prompt", prompt=f"/firm {level} go"); self.assertIn("unattended", note); self.assertRegex(note, r'firm\.py" wait "\S+/s1\.at-work\."'); self.assertIn("minutes", note)
+            busy = [{"type": "subagent"}]; held = json.loads(self.run_firm("stop", background_tasks=busy)); self.assertEqual(held["decision"], "block"); self.assertIn("s1.at-work.", held["reason"])
             self.assertNotIn("decision", json.loads(self.run_firm("stop", background_tasks=[{"type": "shell"}])))
         for _ in range(30): out = self.run_firm("stop", background_tasks=busy)
         self.assertNotIn("block", out)
@@ -450,14 +450,17 @@ class Unattended(unittest.TestCase):
         self.assertEqual(self.run_firm("stop", background_tasks=[{"type": "subagent"}]), "")
 
     def test_wait_ends_when_someone_finishes(self):
-        self.run_firm("prompt", prompt="/firm base go"); self.assertIn("Nobody", self.run_firm("wait", "s1"))
+        note = self.run_firm("prompt", prompt="/firm base go"); marks = re.search(r'wait "([^"]+)"', note)[1]; self.run_firm("stop", background_tasks=[])
+        # As the Lead's own shell runs it: without the plugin's settings, and with another folder for temporary files.
+        bare = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "THE_FIRM"))}; bare["TMPDIR"] = self.dir
+        wait = lambda: subprocess.Popen([sys.executable, ROOT + "/scripts/firm.py", "wait", marks], stdout=subprocess.PIPE, text=True, env=bare); self.assertIn("Nobody", wait().communicate(timeout=20)[0])
         for a in ("one", "two"): self.run_firm("agent", hook_event_name="SubagentStart", agent_id=a, agent_type="the-firm:firm-builder")
-        env = {**os.environ, "CLAUDE_PLUGIN_DATA": self.dir + "/data"}; p = subprocess.Popen([sys.executable, ROOT + "/scripts/firm.py", "wait", "s1"], stdout=subprocess.PIPE, text=True, env=env); time.sleep(1.5); self.assertIsNone(p.poll())
+        p = wait(); time.sleep(1.5); self.assertIsNone(p.poll())
         self.run_firm("agent", hook_event_name="SubagentStop", agent_id="one", agent_type="the-firm:firm-builder"); self.assertIn("1 still at work. Someone finished", p.communicate(timeout=10)[0])
-        self.run_firm("stop", background_tasks=[]); self.assertIn("Nobody", self.run_firm("wait", "s1"))
+        self.run_firm("stop", background_tasks=[]); self.assertIn("Nobody", wait().communicate(timeout=20)[0])
 
     def test_the_wait_command_needs_no_approval(self):
-        self.run_firm("prompt", prompt="/firm go"); self.assertEqual(self.run_firm("pre", tool_name="Bash", tool_input={"command": f'python3 "{ROOT}/scripts/firm.py" wait s1', "timeout": 600000}), "")
+        self.run_firm("prompt", prompt="/firm go"); self.assertEqual(self.run_firm("pre", tool_name="Bash", tool_input={"command": f'python3 "{ROOT}/scripts/firm.py" wait "/tmp/the-firm-501/s1.at-work."', "timeout": 600000}), "")
 
 
 class Messages(unittest.TestCase):
