@@ -30,9 +30,9 @@ To update, run `claude plugin marketplace update the-firm`, then `claude plugin 
 |---|---|---|
 | `/firm base` | The Builder (Benjamin) does the job on Sonnet, and the Lead runs its tests once and reports, without small talk. No separate review, not even for security | Everyday work |
 | `/firm mid`, or just `/firm` | The Lead does most of the work and brings in the people and reviews that the risk calls for. The Security Reviewer (Samantha) checks all security work | Logins, payments, uploads, and anything others rely on |
-| `/firm max` | Someone first looks for dangers the brief forgot. Specialists then work side by side: a complete first version comes early, while an independent tester writes blind tests. Several reviewers check different things at once, and someone other than the fixer checks every fix | Work where a mistake would be very expensive |
+| `/firm max` | Someone first looks for dangers the brief forgot. Specialists then work side by side: a complete first version comes early, while an independent tester writes blind tests. Several reviewers check different things at once, and someone other than the fixer checks every fix | Work where a mistake would be very expensive, or a complete product in one go |
 
-**`max` works best with one complete prompt** that names every feature, option, limit and rule, such as a product requirements document (PRD). For a rough idea or a series of small changes, use `base` or `mid`.
+**`max` works best with one complete prompt** that names every feature, option, limit and rule, such as a product requirements document (PRD). For a rough idea or a series of small changes, use `base` or `mid`. In our tests so far, `max` passed no more hidden tests than `mid`, at two to three times the cost. What it added was a more complete product in one test, and more checks.
 
 Each level sets the Lead's [effort](https://code.claude.com/docs/en/model-config#adjust-effort-level) for that turn, whatever your session uses.
 
@@ -155,11 +155,13 @@ Measured on version 1.2 in December 2026, at list price. Each level and Claude C
 
 **Version 1.3.1 against 1.3.0.** Each `max` built a complete platform and a small library once. Both passed all 50 hidden tests, after one over-strict test was corrected. 1.3.1 cost 16% less ($13.90 against $16.46) and took 12% longer, which is within chance for single builds. Its screens scored lower in two blind reviews by Claude: 12 of 20 against 15. So the new rules saved money but did not make the result better. See the [comparison](benchmarks/results/max-1.3.1/README.md).
 
-**Not measured yet:** the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Cinematographer, 3D models, simulations, research tools, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
+**Screen rules.** An early form of the rules for screens was tested against 1.3.8, one build per level. Blind scores for the screens rose from 10.5 to 16 out of 20 at `base` and from 13 to 18.5 at `max`, but both failed one more hidden test, because they added fields to a fixed answer. `mid` hardly changed. The rules now forbid that, and this has not been measured. See the [comparison](benchmarks/results/screens-1.3.8/README.md).
+
+**Not measured yet:** the current rules for screens, the Release Engineer, Marketer, Financial Analyst, Domain Engineer, Data and AI Specialist, Cinematographer, 3D models, simulations, research tools, legal-risk check, lessons that carry over between jobs, and the changes to `base` and `mid` since version 1.2.
 
 - **`base` took 50% less time and cost 62% less than Claude Code on Opus.** Most of the cost saving comes from building on Sonnet. Against Claude Code on Sonnet, it cost 15% less and took 48% less time, but that rests on one Sonnet build per project, and one of those was unusually slow.
 - **`base` missed one hidden test in eight builds**: it refused an edit that contained extra fields.
-- **`mid` costs more than Claude Code alone.** You pay for an independent review and a result with no misses in eight builds.
+- **`mid` costs more than Claude Code alone, and did not pass more tests.** Claude Code on Opus had no misses in nine builds either. What you pay for is an independent review: `mid` withstood 20 of 20 attacks, Claude Code 12 of 20.
 - **The attack score favours The Firm.** Its instructions cover some of the five attacks.
 
 See the [full results, limits and rejected designs](benchmarks/results/levels-1.2/README.md), and the [earlier benchmark of version 1.0](benchmarks/results/run-1/README.md), where scored quality was a tie and The Firm cost more than Claude Code alone.

@@ -1,0 +1,22 @@
+{
+ "task": "reconcile-platform",
+ "contender": "max",
+ "run": 1,
+ "passed": 32,
+ "total": 32,
+ "failed": [],
+ "first_s": 976,
+ "final_s": 2204,
+ "cost_usd": 12.69,
+ "output_tokens": 325249,
+ "helpers": [
+  "the-firm:firm-ux",
+  "the-firm:firm-frontend",
+  "the-firm:firm-builder",
+  "the-firm:firm-reviewer",
+  "the-firm:firm-security"
+ ],
+ "plugin": "1.3.8 8b577920c184",
+ "status": "success",
+ "saw_hidden_tests": false
+}

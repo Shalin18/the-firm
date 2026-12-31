@@ -1,0 +1,21 @@
+{
+ "task": "reconcile-platform",
+ "contender": "base",
+ "run": 1,
+ "passed": 30,
+ "total": 32,
+ "failed": [
+  "test_R03_statement_file",
+  "test_R11_closing"
+ ],
+ "first_s": 287,
+ "final_s": 289,
+ "cost_usd": 0.78,
+ "output_tokens": 45985,
+ "helpers": [
+  "the-firm:firm-builder"
+ ],
+ "plugin": "1.3.8 91baf7308d08",
+ "status": "success",
+ "saw_hidden_tests": false
+}
