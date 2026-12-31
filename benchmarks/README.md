@@ -12,12 +12,12 @@ Does The Firm produce better work than Claude Code alone, or than another subage
 | [queue](tasks/queue/brief/spec.md) | Job queue shared by several workers | The same job done twice, lost work after a crash | 18 |
 | [lending](tasks/lending/brief/spec.md) | Can a company carry its debt? Linked statements, covenants and value | A loan that should be refused, a balance that does not balance | 26 |
 | [pumps](tasks/pumps/brief/spec.md) | Which pump works for a village, also on the worst day? | A pump that destroys itself in the hottest week, a missing value that makes things look better | 22 |
-| [release](tasks/release/brief/spec.md) | Releases of a shop that takes orders all day, with failures and sudden kills | Lost orders, a broken version that stays, a backup that does not open | 26 |
+| [release](tasks/release/brief/spec.md) | Releases of a shop that takes orders all day, with failures and sudden kills | Lost orders, a broken version that stays, a backup that does not open | 28 |
 | [launch](tasks/launch/brief/spec.md) | A finished launch campaign from a fact sheet with traps | A claim without proof, a review without permission, money on the wrong channel | 16 |
 | [film](tasks/film/brief/spec.md) | A finished short film in two shapes, drawn from data | A chart that lies, words that cannot be read in time, an invented cause | 17 |
 | [demand](tasks/demand/brief/spec.md) | Sales forecast for shops, with ranges and an honest backtest | Empty shelves read as low demand, a test that saw the answers | 15 |
 
-The last six are new and **nobody has built them yet**. The Firm was never tuned on them. Each is work for one role that had not been measured: `lending` for the Financial Analyst, `demand` for the Data and AI Specialist, `pumps` for the Domain Engineer, `release` for the Release Engineer, `launch` for the Marketer and `film` for the Cinematographer. The Lead decides who works, so check with `compare.py` whether that person took part: if not, the result says nothing about the role.
+The last six are new, and The Firm was never tuned on them. `mid` and plain Claude Code have built `pumps`, `launch`, `release` and `film` once each: [both passed everything, and the Lead called none of the four roles](results/roles-1.3.9/README.md). Nobody has built `lending` and `demand` yet. Each is work for one role that has not been measured: `lending` for the Financial Analyst, `demand` for the Data and AI Specialist, `pumps` for the Domain Engineer, `release` for the Release Engineer, `launch` for the Marketer and `film` for the Cinematographer. The Lead decides who works, so check with `compare.py` whether that person took part: if not, the result says nothing about the role.
 
 `launch` and `film` ask for finished work, not for a program. Their hidden tests check rules, lengths, sources, arithmetic and pictures. Whether the copy persuades or the film is beautiful is judged separately, blind, with the questions in `hidden/review.md`. A program cannot read the words in a film: it trusts the maker's list, and the reviewer compares.
 
@@ -35,6 +35,8 @@ The projects above are small. These four are complete products with several role
 Every numbered rule has at least one test. A reference solution passes all tests, and the tests notice when single rules are broken on purpose: `python3 benchmarks/tasks/_platform/check.py permits-platform --broken`. The tests need Google Chrome. Each build may take up to 2 hours and $60, the same for every contender. Screens also get a [separate score](tasks/_platform/screens.md).
 
 ## Results
+
+[Four projects for four roles](results/roles-1.3.9/README.md) compares `mid` in 1.3.9 with Claude Code alone.
 
 [Screen rules against 1.3.8](results/screens-1.3.8/README.md) compares all three levels with and without new rules for screens.
 

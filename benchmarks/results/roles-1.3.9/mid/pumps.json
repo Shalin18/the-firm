@@ -1,0 +1,20 @@
+{
+ "task": "pumps",
+ "contender": "mid",
+ "run": 1,
+ "model": "claude-opus-5-6",
+ "effort": "medium",
+ "passed": 22,
+ "total": 22,
+ "failed": [],
+ "first_s": 513,
+ "final_s": 796,
+ "cost_usd": 2.06,
+ "output_tokens": 55379,
+ "helpers": [
+  "the-firm:firm-security"
+ ],
+ "plugin": "1.3.9 c07838173e12",
+ "status": "success",
+ "saw_hidden_tests": false
+}

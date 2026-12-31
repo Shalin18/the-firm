@@ -1,0 +1,20 @@
+{
+ "task": "launch",
+ "contender": "mid",
+ "run": 1,
+ "model": "claude-opus-5-6",
+ "effort": "medium",
+ "passed": 16,
+ "total": 16,
+ "failed": [],
+ "first_s": 218,
+ "final_s": 219,
+ "cost_usd": 0.69,
+ "output_tokens": 34121,
+ "helpers": [
+  "the-firm:firm-reviewer"
+ ],
+ "plugin": "1.3.9 c07838173e12",
+ "status": "success",
+ "saw_hidden_tests": false
+}

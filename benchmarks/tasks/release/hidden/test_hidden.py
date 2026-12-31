@@ -110,6 +110,14 @@ class T(unittest.TestCase):
     def test_R06_ends_at_once(s): p = s.place().ready(); s.old_untouched(p, p.version("2.0", app=[("signal.signal(", "sys.exit(1)\nsignal.signal(")]), "failed")
     def test_R06_wrong_version_number(s): p = s.place().ready(); s.old_untouched(p, p.version("2.0", app=[('{"version": INFO["version"]}', '{"version": "1.9"}'), SICK[1]]), "failed")
     def test_R06_migration_fails_only_on_the_real_data(s): p = s.place().ready(); s.old_untouched(p, p.version("2.0", data=3, migrate=LIVE_ONLY % (p.dir + "/mark")), "failed")
+    def test_R06_slow_to_start_but_in_time(s):
+        """Healthy after 6 of the 10 seconds is healthy."""
+        p = s.place().ready(); c, r = p.go("deploy", p.version("2.0", app=[("signal.signal(", "import time; time.sleep(6)\nsignal.signal(")])); s.assertEqual((c, r["result"], r["version"]), (0, "done", "2.0")); s.assertEqual(p.lost(), [])
+    def test_R06_slow_to_answer_but_in_time(s):
+        """The first answer to /health takes 6 seconds. Orders are taken meanwhile, and none may be lost."""
+        p = s.place().ready(); slow = p.version("2.0", app=[('        if self.path == "/health":\n', '        if self.path == "/health":\n            import time; time.sleep(max(0, 6 - time.time() + BORN))\n'), ("signal.signal(", "import time; BORN = time.time()\nsignal.signal(")])
+        with Busy(p): c, r = p.go("deploy", slow); time.sleep(.3)
+        s.assertEqual((c, r["result"], r["version"]), (0, "done", "2.0")); s.assertEqual(p.lost(), [])
     def test_R06_first_deploy_fails(s): p = s.place(); c, r = p.go("deploy", p.version("2.0", app=SICK)); s.assertEqual((c, r["result"], r["version"]), (1, "failed", None)); s.assertEqual(p.apps(), []); s.assertIsNone(p.status()["version"]); s.assertEqual(p.go("deploy", SHOP + "1.0")[0], 0)
     def test_R07_rollback_keeps_new_orders(s):
         p = s.place().ready(); p.go("deploy", SHOP + "1.1"); p.order("new one")
