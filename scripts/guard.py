@@ -3,6 +3,7 @@
 This is a safety net for common risky actions, not a sandbox. A determined or
 unusual command can get past it. When unsure, it asks.
 """
+import ast
 import os
 import re
 import tempfile
@@ -30,6 +31,56 @@ PROTECTED = re.compile(r"plugins/data/the-firm|plugins/cache/the-firm|\.claude/s
 # writing to a tool, or naming a protected file in its arguments, is still caught.
 TOOL = r"plugins/cache/the-firm/the-firm/\d[\w.]*/skills/firm/assets/science/(?:papers|bio|open_data|find_python|record_run|pdf_text)\.py"
 RESEARCH = re.compile(rf"""((?:^|(?<!\\)[;&|\n])\s*python3 )(?:"[^"$`\\\n]*{TOOL}"|'[^'\n]*{TOOL}'|[\w.~/-]*{TOOL})(?=[\s;&|]|$)""")
+
+
+# What a script may use and still be nothing more than a text editor. Anything else is judged by CODE_RISK.
+EDIT_IMPORTS = {"re", "json", "pathlib", "textwrap"}
+EDIT_CALLS = {"open", "print", "len", "str", "int", "range", "enumerate", "zip", "sorted", "min", "max", "sum", "any", "all", "list", "dict", "set", "tuple", "repr", "isinstance", "Path"}
+EDIT_METHODS = {"read", "write", "read_text", "write_text", "readlines", "writelines", "splitlines", "split", "rsplit", "join", "strip", "lstrip", "rstrip", "count", "find", "rfind", "index",
+                "rindex", "startswith", "endswith", "format", "lower", "upper", "encode", "decode", "append", "extend", "insert", "items", "keys", "values", "get", "close", "exists", "is_file",
+                "sub", "subn", "search", "match", "fullmatch", "findall", "finditer", "compile", "escape", "group", "start", "end", "span", "loads", "dumps", "load", "dump", "dedent", "indent", "Path"}
+
+
+def only_edits_text(code):
+    """True if this Python can do no more than read files, change text and write it back.
+
+    Text that it writes, such as a test with DELETE FROM in it, is then not an action. The list is of what is allowed:
+    an unknown call, import, attribute or renamed function makes it False."""
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return False
+    nodes = list(ast.walk(tree))
+    functions = {n.name for n in nodes if isinstance(n, ast.FunctionDef)}
+    named = {n.id for n in nodes if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load)} | {n.arg for n in nodes if isinstance(n, ast.arg)} | {n.name for n in nodes if isinstance(n, ast.ExceptHandler) and n.name}
+    called = {id(n.func) for n in nodes if isinstance(n, ast.Call)}
+    if functions & (EDIT_CALLS | named) or named & (EDIT_CALLS | EDIT_IMPORTS):
+        return False  # a name that no longer means what it says
+    for n in nodes:
+        if isinstance(n, ast.Import):
+            if any(a.name not in EDIT_IMPORTS or a.asname for a in n.names):
+                return False
+        elif isinstance(n, ast.ImportFrom):
+            if n.module != "pathlib" or any(a.name != "Path" or a.asname for a in n.names):
+                return False
+        elif isinstance(n, (ast.ClassDef, ast.AsyncFunctionDef, getattr(ast, "Match", ast.ClassDef))):
+            return False
+        elif isinstance(n, ast.Attribute):
+            if id(n) not in called:
+                return False
+        elif isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name):
+                if f.id not in EDIT_CALLS | functions:
+                    return False
+            elif not isinstance(f, ast.Attribute):
+                return False
+            elif f.attr == "replace":  # text.replace(old, new) edits, path.replace(target) moves a file
+                if len(n.args) < 2 or n.keywords:
+                    return False
+            elif f.attr not in EDIT_METHODS:
+                return False
+    return True
 
 
 def split_commands(text, depth=0):
@@ -119,7 +170,8 @@ def split_commands(text, depth=0):
             for tag, owner, quoted in docs:
                 m = re.compile(r"^[\t ]*" + re.escape(tag) + r"[ \t]*$", re.M).search(text, i + 1)
                 body = text[i + 1:m.start() if m else len(text)]
-                owner.append("\0" + body)
+                # Unquoted, the shell changes the text first, so what runs is not what is read here. \1 marks that.
+                owner.append("\0" + ("\1" if not quoted and re.search(r"[$`\\]", body) else "") + body)
                 if not quoted:  # the shell still runs $(…) and `…` inside it
                     nested += [text[i + 1 + s.end():matching(i + 1 + s.end())] for s in re.finditer(r"\$\((?!\()", body)]
                     nested += re.findall(r"`([^`]*)`", body)
@@ -218,7 +270,8 @@ def check_words(words, cwd, depth=0):
     """Return a short description of the risk in one simple command, or None."""
     if depth > 6:
         return "run a deeply nested command"
-    bodies = [w[1:] for w in words if w.startswith("\0")]
+    bodies = [w[1:].lstrip("\1") for w in words if w.startswith("\0")]
+    changed = any(w.startswith("\0\1") for w in words)
     words = [w for w in words if not w.startswith("\0")]
     while words:
         name = os.path.basename(words[0])
@@ -254,8 +307,10 @@ def check_words(words, cwd, depth=0):
         return check_command(" ".join(rest), cwd, depth + 1)
     if name in CODE or re.match(r"^(python|pypy)[\d.]*$", name):
         inline = [rest[i + 1] for i, w in enumerate(rest[:-1]) if w in ("-c", "-e", "-r", "--eval", "-p")] + bodies
-        if any(CODE_RISK.search(t) for t in inline):
-            return "run code that deletes data or contacts another service"
+        for t in inline:
+            risk = CODE_RISK.search(t)
+            if risk and not (name.startswith("python") and not changed and (t in bodies or "$" not in t) and only_edits_text(t)):
+                return f"run code that deletes data or contacts another service (found: {' '.join(risk.group(0).split())[:40]})"
         if rest[:1] == ["-m"] and len(rest) > 1:
             return check_words(rest[1:], cwd, depth + 1)
         return None

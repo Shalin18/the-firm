@@ -99,7 +99,7 @@ While The Firm is on, Claude Code stops and asks you before common risky actions
 - sending email, messages or data to another service, or a message to another of your Claude sessions
 - actions through connectors, such as sending mail, buying or placing an order
 
-In a run where nobody can answer, such as `claude -p`, these actions are refused. Sessions where you have not used The Firm are not affected.
+In a run where nobody can answer, such as `claude -p`, these actions are refused. The Lead then finishes everything else in the same turn and waits for everyone, because Claude Code cuts off whoever still works after it. Sessions where you have not used The Firm are not affected.
 
 **This is a safety net, not a sandbox.** It recognises commands and connector names, so an unusual command or a script that does something risky inside can get past it. Keep backups, and use Claude Code's own permission rules for anything critical.
 

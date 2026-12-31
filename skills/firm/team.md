@@ -147,7 +147,7 @@ The plugin keeps a contacts file for the job with each person's role, agent id a
 Do not make the user wait for a review. Once the work is built and your own tests pass:
 
 1. Start the reviewer in the background.
-2. Give the user the result at once, marked "Review running. Do not ship or rely on this yet.", and end your turn.
+2. Give the user the result at once, marked "Review running. Do not ship or rely on this yet.", and end your turn. **Not in an unattended run,** which the plugin tells you about when The Firm starts: nobody is there to read it, and whoever still works is cut off. Wait with the command it gave you, and end only when every review and fix is in.
 3. When the review arrives, fix only problems that give a wrong result, break a requirement or can be exploited. List minor ones instead of fixing them.
 4. Make all the fixes and check them in one command, with the tests and a short version of the reviewer's own reproduction steps. Go back to the reviewer only if a serious fix cannot be checked that way. One round, then report what remains.
 5. Send a short update: what the review found, what changed, and whether the result is now final.

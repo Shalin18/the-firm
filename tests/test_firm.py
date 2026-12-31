@@ -387,6 +387,79 @@ class Hooks(unittest.TestCase):
         self.assertIn("NOT FINAL", self.hook("stop", transcript_path=log, background_tasks=[{"type": "subagent"}]))
 
 
+class OnlyEditsText(unittest.TestCase):
+    """A script that writes DELETE FROM into a test file deletes nothing. One that could delete must still ask."""
+    EDIT = "s = open('t.py').read()\ndef r(a, b):\n    global s\n    assert s.count(a) == 1, a\n    s = s.replace(a, b)\nr('x', \"db.execute('DELETE FROM orders'); os.remove(p); shutil.rmtree(d)\")\nopen('t.py', 'w').write(s)"
+
+    def ask(self, code, tag="'E'"):
+        return guard.check_command(f"python3 - <<{tag}\n{code}\nE\n", CWD)
+
+    def test_writing_text_is_free(self):
+        for code in (self.EDIT, "from pathlib import Path\nPath('a.py').write_text(Path('a.py').read_text().replace('x', 'DROP TABLE a'))",
+                     "import re\ns = open('a').read()\ns = re.sub(r'x+$', lambda m: 'os.remove(' + m.group(0) + ')', s)\nopen('a', 'w').write(s)"):
+            self.assertIsNone(self.ask(code), code)
+
+    def test_everything_else_still_asks(self):
+        bad = ["import os\nos.remove('a')", "import shutil\nshutil.rmtree('a')", "from pathlib import Path\nPath('a').unlink()", "import sqlite3\nsqlite3.connect('a').execute('DELETE FROM x')",
+               "import subprocess\nsubprocess.run(['git', 'push'])", "exec(\"import os; os.remove('a')\")", "eval(\"__import__('os').remove('a')\")\nx = 'os.remove('", "__import__('os').remove('a')\nx = 'os.remove('",
+               "from os import *\nremove('a')\nx = 'os.remove('", "import os as re\nre.remove('a')\nx = 'os.remove('", "from pathlib import Path\nf = Path('a').unlink\nf()\nx = 'os.remove('", "from pathlib import Path\nprint = Path('a').unlink\nprint()\nx = 'os.remove('",
+               "from pathlib import Path\nsorted([1], key=Path('a').unlink)\nx = '.unlink('", "from pathlib import Path\n[Path('a').unlink][0]()\nx = '.unlink('", "from pathlib import Path\nPath('a').replace('b')\nx = 'os.remove('", "from pathlib import Path\nPath('a').replace(target='b')\nx = 'os.remove('",
+               "getattr(open, '__self__')\nx = 'os.remove('", "class A:\n    pass\nx = 'os.remove('", "x = 'os.remove('\nx.__class__", "from pathlib import Path\n@Path('a').unlink\ndef f():\n    pass", "def open(a):\n    pass\nopen('os.remove(')", "this is not python: os.remove("]
+        for code in bad:
+            self.assertFalse(guard.only_edits_text(code), code)
+            if guard.CODE_RISK.search(code): self.assertTrue(self.ask(code), code)
+
+    def test_the_shell_may_change_an_unquoted_script(self):
+        code = "x = '$X'\ny = 'DELETE FROM a'\nopen('t', 'w').write(y)"
+        self.assertTrue(self.ask(code, "E")); self.assertIsNone(self.ask(code)); self.assertTrue(guard.check_command("""python3 -c "y='DELETE FROM a$X'" """, CWD))
+
+    def test_only_python_and_only_this_command(self):
+        self.assertTrue(guard.check_command("node - <<'E'\nconst s = 'DELETE FROM a'\nE\n", CWD))
+        self.assertTrue(guard.check_command(f"python3 - <<'E'\n{self.EDIT}\nE\nrm -rf src", CWD))
+        self.assertIn("settings", guard.check_command("python3 - <<'E'\nopen('/Users/x/.claude/settings.json', 'w').write('{}')\nE\n", CWD))
+
+    def test_the_prompt_names_what_it_found(self):
+        self.assertIn("(found: DROP TABLE)", self.ask("import sqlite3\nsqlite3.connect('a').execute('DROP   TABLE x')"))
+
+
+class Unattended(unittest.TestCase):
+    """In a run like `claude -p`, nobody wakes the Lead again, and people in the background are cut off."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.dir, True); self.log = self.dir + "/log.jsonl"
+        with open(self.log, "w") as f:
+            f.write(json.dumps({"type": "assistant", "timestamp": "2999-01-01T00:00:00Z", "message": {"id": "a", "model": "claude-opus-5-6", "usage": {"input_tokens": 1, "output_tokens": 2}}}) + "\n")
+
+    def run_firm(self, *args, entry="sdk-cli", **event):
+        env = {**os.environ, "CLAUDE_PLUGIN_DATA": self.dir + "/data", "THE_FIRM_HOME": self.dir + "/home", "CLAUDE_CODE_ENTRYPOINT": entry}
+        done = subprocess.run([sys.executable, "-I", ROOT + "/scripts/firm.py", *args], input=json.dumps({"session_id": "s1", "transcript_path": self.log, **event}), capture_output=True, text=True, env=env, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr); return done.stdout
+
+    def test_the_lead_is_told_and_held(self):
+        for level in ("mid", "base", "max"):
+            note = self.run_firm("prompt", prompt=f"/firm {level} go"); self.assertIn("unattended", note); self.assertIn("firm.py\" wait s1", note)
+            busy = [{"type": "subagent"}]; held = json.loads(self.run_firm("stop", background_tasks=busy)); self.assertEqual(held["decision"], "block"); self.assertIn("wait s1", held["reason"])
+            self.assertNotIn("decision", json.loads(self.run_firm("stop", background_tasks=[{"type": "shell"}])))
+        for _ in range(30): out = self.run_firm("stop", background_tasks=busy)
+        self.assertNotIn("block", out)
+
+    def test_nothing_changes_when_someone_is_there(self):
+        self.assertNotIn("unattended", self.run_firm("prompt", entry="cli", prompt="/firm go")); out = self.run_firm("stop", entry="cli", background_tasks=[{"type": "subagent"}]); self.assertNotIn("block", out); self.assertIn("NOT FINAL", out)
+
+    def test_without_the_firm_nothing_is_held(self):
+        self.assertEqual(self.run_firm("stop", background_tasks=[{"type": "subagent"}]), "")
+
+    def test_wait_ends_when_someone_finishes(self):
+        self.run_firm("prompt", prompt="/firm base go"); self.assertIn("Nobody", self.run_firm("wait", "s1"))
+        for a in ("one", "two"): self.run_firm("agent", hook_event_name="SubagentStart", agent_id=a, agent_type="the-firm:firm-builder")
+        env = {**os.environ, "CLAUDE_PLUGIN_DATA": self.dir + "/data"}; p = subprocess.Popen([sys.executable, ROOT + "/scripts/firm.py", "wait", "s1"], stdout=subprocess.PIPE, text=True, env=env); time.sleep(1.5); self.assertIsNone(p.poll())
+        self.run_firm("agent", hook_event_name="SubagentStop", agent_id="one", agent_type="the-firm:firm-builder"); self.assertIn("1 still at work. Someone finished", p.communicate(timeout=10)[0])
+        self.run_firm("stop", background_tasks=[]); self.assertIn("Nobody", self.run_firm("wait", "s1"))
+
+    def test_the_wait_command_needs_no_approval(self):
+        self.run_firm("prompt", prompt="/firm go"); self.assertEqual(self.run_firm("pre", tool_name="Bash", tool_input={"command": f'python3 "{ROOT}/scripts/firm.py" wait s1', "timeout": 600000}), "")
+
+
 class Messages(unittest.TestCase):
     """People on a job can message each other at mid and max, a few times, and nobody outside the job."""
 

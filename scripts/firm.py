@@ -323,6 +323,45 @@ def start(session, level="team", opened=None):
     write_json(state_path(session), {"job_started": time.time(), "opened": opened or time.time(), "asked": 0, "level": level})
 
 
+def unattended():
+    """True in a run like `claude -p`, where nobody can approve anything, and where Claude Code ends people who still
+    work in the background some minutes after the Lead's turn."""
+    return os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli"
+
+
+def unattended_note(session):
+    if not unattended():
+        return ""
+    return ("This run is unattended: nobody can approve anything, answer a question or get a later update. Finish the whole job in this one turn, reviews and fixes included. "
+            "Do not end it while someone still works. When you have nothing left to do yourself, wait for them with this command and a timeout of 600000, as often as needed: "
+            f'python3 "{os.path.abspath(__file__)}" wait {re.sub(r"[^A-Za-z0-9_-]", "", str(session))[:80]}')
+
+
+def running_marks(session):
+    """One empty file for each person who is at work, so that people who start and finish together cannot confuse it."""
+    folder, start_of = os.path.dirname(state_path(session)), os.path.basename(state_path(session))[:-5] + "."
+    return [os.path.join(folder, n) for n in (os.listdir(folder) if os.path.isdir(folder) else ()) if n.startswith(start_of) and n.endswith(".running")]
+
+
+def mark_running(session, agent, at_work):
+    path = f"{state_path(session)[:-5]}.{agent}.running"
+    if at_work:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w"):
+            pass
+    elif os.path.exists(path):
+        os.remove(path)
+
+
+def wait_for_people(session, seconds=540):
+    """Return when someone finishes, or after nine minutes, which fits inside the longest command of Claude Code."""
+    before, end = len(running_marks(session)), time.time() + seconds
+    while time.time() < end and before and len(running_marks(session)) >= before:
+        time.sleep(1)
+    left = len(running_marks(session))
+    print("Nobody is at work any more. Read their replies, then go on." if not left else f"{left} still at work. " + ("Someone finished: read the reply, then go on or wait again." if left < before else "Wait again."))
+
+
 def on_prompt(event):
     prompt, session = str(event.get("prompt") or "").strip(), event["session_id"]
     if re.match(r"<task-notification|\[SYSTEM NOTIFICATION", prompt):
@@ -340,7 +379,7 @@ def on_prompt(event):
         else:
             start(session, state.get("level", "team"), state.get("opened") or state.get("job_started"))
     if typed:
-        note = "\n".join(filter(None, (notes(), job_note(session))))
+        note = "\n".join(filter(None, (notes(), job_note(session), unattended_note(session))))
         if note:
             print(note)
 
@@ -465,6 +504,8 @@ def on_agent(event):
 
     The Lead used to write this file and was often too late, so people started without it."""
     state = load_state(event["session_id"])
+    if state and event.get("agent_id"):
+        mark_running(event["session_id"], re.sub(r"^agent-|[^\w-]", "", str(event["agent_id"])), event.get("hook_event_name") != "SubagentStop")
     if not state or state.get("level") == "base":
         return
     folder, people, settings = os.path.join(str(event.get("transcript_path") or "")[:-6], "subagents"), {}, load_settings()
@@ -619,7 +660,7 @@ def is_settings_command(command):
     if re.fullmatch(rf"""python3 (-I )?(["']?){checks}\2( ("[^"$`\\]*"|'[^']*'|[\w.:/=~-]+))*""", command.strip()):
         return True
     here = re.escape(os.path.abspath(__file__))
-    return bool(re.fullmatch(rf"""python3 (-I )?["']?{here}["']? (show|reset|set|add|remove|lessons|lesson|forget)( ("[^"$`\\]*"|'[^']*'|[\w.:-]+))*""", command.strip()))
+    return bool(re.fullmatch(rf"""python3 (-I )?["']?{here}["']? (show|reset|set|add|remove|lessons|lesson|forget|wait)( ("[^"$`\\]*"|'[^']*'|[\w.:-]+))*""", command.strip()))
 
 
 # ---- receipt ----
@@ -654,6 +695,14 @@ def on_stop(event):
     state = load_state(event["session_id"])
     if not state:
         return
+    at_work = [t for t in event.get("background_tasks") or [] if t.get("type") == "subagent"]
+    if at_work and unattended() and state.get("held", 0) < 30:  # a limit, so that a stuck person cannot hold the run for ever
+        write_json(state_path(event["session_id"]), {**state, "held": state.get("held", 0) + 1})
+        print(json.dumps({"decision": "block", "reason": f"{len(at_work)} of your people still work, and they are cut off if you end now. " + unattended_note(event["session_id"])}))
+        return
+    if not at_work:
+        for path in running_marks(event["session_id"]):  # left by someone who was stopped
+            os.remove(path)
     since, transcript = state["job_started"], event.get("transcript_path") or ""
     settings, usage, people = load_settings(), {}, []
     main = read_usage(transcript, since)
@@ -697,6 +746,8 @@ def main():
     handlers = {"prompt": on_prompt, "session": on_session, "pre": on_pre, "agent": on_agent, "stop": on_stop}
     if command in handlers:
         handlers[command](json.load(sys.stdin))
+    elif command == "wait" and len(sys.argv) == 3:
+        wait_for_people(sys.argv[2])
     else:
         settings_command(sys.argv[1:])
 
