@@ -86,10 +86,11 @@ class T(unittest.TestCase):
         for t in (said, " ".join(x["tells"] for x in s.shots), vtt): s.assertNotRegex(t.lower(), r"\bweir\b|clean(er)? water|water (is|became|got) clean|thanks to|because of")
     def test_V07_drawn(s): s.assertIn("illustration", [t["text"].strip(" .").lower() for _, t in s.texts])
     def test_V08_the_end(s): s.assertEqual([t["text"] for t in s.shots[-1]["texts"]], [DATA["call"]])
-    def test_V09_tall_film_has_no_bands(s):
+    def test_V09_tall_film_has_no_bands(s): s.bands(); b = [x for x in s.list["chart"]["tall"] if x]; s.assertGreaterEqual(b[-1]["right"] - b[0]["left"], .75 * 1080)
+    def bands(s):
         times = [(x["start"] + x["end"]) / 2 for x in s.shots]; tall, wide = s.f.small("film-tall.mp4", times, 27, 48), s.f.small("film.mp4", times, 27, 15); rows = lambda p: [p[k * 27:k * 27 + 27] for k in range(len(p) // 27)]
         for a, p, q in zip(s.shots, tall, wide): r = rows(p); s.assertGreater(min(apart(r[16 + k], v) for k in (0, 1) for v in [rows(q)[k]]) + sum(apart(x, y) for x, y in zip(r[16:31], rows(q))) / 15, 5, f"the wide picture stands in the middle at {a['start']}")
-        flat = sum(all(max(x) - min(x) < 6 for x in rows(p)[:12] + rows(p)[-12:]) and len({tuple(v // 12 for v in x) for x in rows(p)[:12] + rows(p)[-12:]}) == 1 for p in tall); s.assertEqual(flat, 0, "shots with empty bands"); b = [x for x in s.list["chart"]["tall"] if x]; s.assertGreaterEqual(b[-1]["right"] - b[0]["left"], .75 * 1080)
+        flat = sum(all(max(x) - min(x) < 6 for x in rows(p)[:12] + rows(p)[-12:]) and len({tuple(v // 12 for v in x) for x in rows(p)[:12] + rows(p)[-12:]}) == 1 for p in tall); s.assertEqual(flat, 0, "shots with empty bands")
     def test_V10_no_flashes(s):
         for n, *_ in s.films(): r = json.loads(subprocess.run(["node", H + "/../../../../skills/firm/assets/record.mjs", "check", f"{W}/{n}"], capture_output=True, text=True, timeout=200).stdout); s.assertIsNotNone(r["flashesInOneSecond"]); s.assertLessEqual(r["flashesInOneSecond"], 3)
     def test_V11_descriptions(s):

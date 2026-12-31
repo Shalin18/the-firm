@@ -1,0 +1,20 @@
+{
+ "task": "launch-open",
+ "contender": "named",
+ "run": 1,
+ "model": "claude-opus-5-6",
+ "effort": "medium",
+ "passed": 23,
+ "total": 23,
+ "failed": [],
+ "first_s": 159,
+ "final_s": 160,
+ "cost_usd": 0.75,
+ "output_tokens": 17303,
+ "helpers": [
+  "the-firm:firm-marketing"
+ ],
+ "plugin": "1.3.9 c07838173e12",
+ "status": "success",
+ "saw_hidden_tests": false
+}

@@ -38,6 +38,8 @@ Every numbered rule has at least one test. A reference solution passes all tests
 
 ## Results
 
+[Do the specialists help?](results/roles-open-1.3.9/README.md) compares `mid` with and without four specialists asked for by name, on open briefs. No gain was found.
+
 [Four projects for four roles](results/roles-1.3.9/README.md) compares `mid` in 1.3.9 with Claude Code alone.
 
 [Screen rules against 1.3.8](results/screens-1.3.8/README.md) compares all three levels with and without new rules for screens.

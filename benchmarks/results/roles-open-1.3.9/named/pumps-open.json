@@ -1,0 +1,35 @@
+{
+ "task": "pumps-open",
+ "contender": "named",
+ "run": 1,
+ "model": "claude-opus-5-6",
+ "effort": "medium",
+ "passed": 12,
+ "total": 12,
+ "failed": [],
+ "first_s": 375,
+ "final_s": 376,
+ "cost_usd": 1.44,
+ "output_tokens": 42479,
+ "helpers": [
+  "the-firm:firm-domain"
+ ],
+ "plugin": "1.3.9 c07838173e12",
+ "status": "success",
+ "saw_hidden_tests": false,
+ "first_grading": {
+  "passed": 5,
+  "total": 14,
+  "failed": [
+   "test_a_margin_of_nothing_is_not_enough",
+   "test_cold_water_gives_less",
+   "test_gauge_pressure",
+   "test_highest_power_between_the_ends",
+   "test_hot_water_starves_the_pump",
+   "test_plain_case",
+   "test_thin_air_in_the_mountains",
+   "test_what_cannot_be_right",
+   "test_wide_pipe_and_little_water"
+  ]
+ }
+}

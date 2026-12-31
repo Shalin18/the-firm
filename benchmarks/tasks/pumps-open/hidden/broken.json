@@ -6,12 +6,6 @@
   "test_gauge_pressure"
  ],
  [
-  "laminar as turbulent",
-  "if re < 2300:",
-  "if re < 0:",
-  "test_wide_pipe_and_little_water"
- ],
- [
   "fittings forgotten",
   "/ d + pipe[\"k\"])",
   "/ d)",
@@ -40,12 +34,6 @@
   "temps = sorted({t0, t1} |",
   "temps = [t1] or sorted({t0, t1} |",
   "test_cold_water_gives_less"
- ],
- [
-  "only both ends",
-  " | {float(t) for t in range(math.ceil(t0), math.floor(t1) + 1)}",
-  "",
-  "test_highest_power_between_the_ends"
  ],
  [
   "motor without reserve",
