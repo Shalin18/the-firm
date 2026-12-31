@@ -154,4 +154,6 @@ Do not make the user wait for a review. Once the work is built and your own test
 
 Wait for the review before showing anything only if the user asks for a reviewed result, or if an approved action that is hard to undo depends on it.
 
+If the work has new screens, brief them by the main tasks of each kind of user, not only by the screens that the brief names. Before you deliver, look at their pictures yourself, against "Screens that work" in the main instructions, and compare one full example of each agreed answer with the brief: added fields are a fault too.
+
 Before you deliver, remove scratch files and confirm that no off-limits file changed.

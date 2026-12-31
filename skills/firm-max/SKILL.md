@@ -70,7 +70,7 @@ A model the user has set always wins, and nobody gets a model that costs more th
 | Builder as independent tester, never the same person | The result can be tested or calculated | From the numbered list alone, without seeing the work, write blind tests or a second calculation in a temporary folder, and list where the brief can be read in two ways |
 | Strategist | More than one serious approach | A recommendation in under 150 words |
 | Researcher | Outside facts, standards or rules matter | The facts that change the result, with sources |
-| Frontend Engineer | It has a page, app or dashboard | The screens, which they own: look, styling and page code. Agree in the brief which files are theirs, and which addresses, fields and labels both of you use. You and the Builder make the rest |
+| Frontend Engineer | It has a page, app or dashboard | The screens, which they own: look, styling and page code. Give them every main task of each kind of user, not only the screens that the brief names. Agree in the brief which files are theirs, and which addresses, fields and labels both of you use. You and the Builder make the rest |
 | Release Engineer | It will go live, or the user asks for deployment | How to release it, back it up, watch it and undo a release, tried on a copy. Never the release itself |
 | UX Adviser | People will see or read it | What the page, text or messages must do, including on phones and for people with disabilities |
 | Marketer | It has to win customers or attention | Positioning and finished copy that the pages and texts can use |
@@ -118,14 +118,14 @@ Copy the finished work to a temporary folder first, and check that the copy is t
 **Always:**
 
 - **Independent tester:** runs the second half of the blind tests on the frozen copy. Reports how many passed and describes each kind of failure, without quoting the test, so that the fix covers the kind and not one sentence.
-- **Reviewer:** every numbered requirement, the added gaps first, wrong results and unclear readings of the brief.
+- **Reviewer:** every numbered requirement, one full example of each answer, file and message compared field by field with the brief, the added gaps first, wrong results and unclear readings of the brief.
 - **Security Reviewer:** hostile input, permissions and misuse, when the result takes input from outside, has logins, holds secrets or personal data, or handles money. For a result that gives advice or conclusions which could harm someone, the conclusions. Otherwise leave this one out.
 
 **Only when its condition is met,** or when a check or the first group found something serious in that field. In that case start the one person who fits:
 
 - **A second Security Reviewer as reliability specialist,** for a shared service, or when lost data or a standstill would be serious: many users at once, large data, crashes, restarts and slow clients. Only this one runs heavy load tests, so that results stay reliable.
 - **Researcher,** if the public will use it: the legal-risk check. The receipt lists open risks under "Your call", for a lawyer to confirm.
-- **UX Adviser,** if people outside the team will use new screens or read the text: the real pages, looked at the way users will see them. Tell them to report only and change nothing.
+- **UX Adviser,** if the result has new or redesigned screens, also for internal tools, or if people outside the team will read the text: the real pages, looked at the way each kind of user will see them, at 375 and 1280 pixels, with one form that has an error. They check them against "Screens that work" in the main instructions. Tell them to report only and change nothing. The person who built the screens cannot do this check, because they know where everything is.
 
 Ask each to finish in at most 8 tool calls, to run independent checks at the same time, and to send one complete report, most serious first, with a one-line way to reproduce each problem. Start fixing as each report arrives, but do not deliver until every review is in. If one fails or never arrives, start it once more, then list it under "Not checked".
 

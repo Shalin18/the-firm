@@ -297,6 +297,14 @@ class Hooks(unittest.TestCase):
         for word in ("`base`", "`mid`", "`max`", "`quick`", "`medium`", "`full`", "the-firm:firm-max"):
             self.assertIn(word, main)
         self.assertIn('argument-hint: "[base|mid|max] [task]"', main)
+        self.assertIn("\n## Screens that work\n", main)
+        fast = main.split("## Work fast and light")[1].split("\n## ")[0]
+        self.assertIn("**Keep agreed formats exact.**", fast)  # at base, the Builder reads this section and the next one only
+        self.assertIn("**The whole job on screen.**", main.split("## Screens that work")[1].split("\n## ")[0])
+        self.assertIn('"Screens that work"', main.split("\n- **`mid`:**")[0])  # the Builder at base reads only what it is told to
+        for path in (("agents", "firm-frontend.md"), ("skills", "firm-max", "SKILL.md"), ("skills", "firm", "team.md")):
+            with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+                self.assertIn('"Screens that work"', f.read(), path)
         self.assertIn("skills/firm/team.md", main)
         self.assertTrue(os.path.isfile(ROOT + "/skills/firm/team.md"))
         self.assertTrue(os.path.isfile(ROOT + "/skills/firm-max/SKILL.md"))

@@ -24,7 +24,7 @@ The first word may set the level for that task:
 If the user types a name from an older version, treat `quick` as `base`, `medium` as `mid` and `full` as `max`. In your own messages, use only the current names.
 
 - **`base`:** if the job is a question or a few small edits, or this session already runs on Sonnet or Haiku, do it yourself by the rules on this page. Otherwise, as your first step and without reading the task's files, start one `the-firm:firm-builder` with `model: "sonnet"`, or the model the user set for the Builder. Its brief is the user's request word for word, the absolute folder, any limits the user set, and these two lines:
-  `Before you start, read "Work fast and light" in ${CLAUDE_PLUGIN_ROOT}/skills/firm/SKILL.md together with the task's files, and work that way.`
+  `Before you start, read "Work fast and light" and, if people will see screens, "Screens that work" in ${CLAUDE_PLUGIN_ROOT}/skills/firm/SKILL.md together with the task's files, and work that way.`
   `Budget: 90000 tokens, 20 minutes`
   When it replies, run its tests once yourself, then report. Do not redo or reread its work. If the tests fail or it sends a HANDOVER, finish the job yourself.
 - **`mid`:** in the same step as your first look at the task, read `${CLAUDE_PLUGIN_ROOT}/skills/firm/team.md` and follow it.
@@ -40,6 +40,7 @@ With no task, say the team is ready and ask for one. The skill stays on for late
 - **Few steps.** Every step sends the whole conversation again. Read related files in one command, and write the files, their tests and the test run in as few commands as you can. Do not reread files or repeat finished work.
 - **Never wait on a timer.** Set `timeout` to 60000 on check commands, and longer only for a test suite you know is slow. Inside a script, give each request, connection, browser step and process its own limit of a few seconds and print results as they arrive. Run independent checks side by side, but not so many that they slow each other down. `wait` only for the checks themselves by process id, never for a `sleep` that guards them.
 - **Build limits in.** Bound the size, number and time of untrusted input. A server also needs a cap on open connections and a deadline for a whole request. When it is full, it drops the connection that has kept it waiting longest, not the newcomer, and it acts only on requests that arrived complete.
+- **Keep agreed formats exact.** Where the brief lists the fields of an answer, file or message, send exactly those: none missing, renamed or added, because other software may rely on them. If a screen needs more, get it from an address of its own. Test one full example of each against the brief.
 - **Test once, at the edges.** Use one script for the brief's requirements, its stated limits at their extremes, and hostile input. Fix what fails, rerun what changed, then stop.
 - Before you deliver, remove scratch files and confirm that no off-limits file changed.
 
@@ -52,6 +53,20 @@ This is for a new product, app or website with screens. What the user or the bri
 - **`max`:** read the same file and always offer the special designs, as it describes.
 
 Put the look, the effects it needs, if any, and the reason in one line of the brief of whoever builds the screens.
+
+## Screens that work
+
+These rules apply at every level to whoever builds the screens, because people judge the whole product by them and tests rarely notice when they fail.
+
+- **Next step first.** Each kind of user sees on their first screen what they must do next, and only the actions they can take now.
+- **The whole job on screen.** Walk through the brief's main tasks as each kind of user. Every step has a screen or a form that its user can find from the menu, also when the brief's own list of screens leaves it out: a job that stops halfway and needs a command line is not finished. Leave out only what the brief rules out, and say so.
+- **Errors beside the field.** Say there what is wrong and how to fix it, and keep everything the person typed. A banner at the top alone is not enough: on a long form nobody connects it to the field.
+- **Every button beside what it changes,** named after what it does. Afterwards, say what happened.
+- **Phones.** At 375 pixels nothing is cut off or scrolls sideways, including the name and role of whoever is signed in. Wide tables become stacked rows.
+- **States in words,** never by color alone. Empty lists say what to do next, and long lists can be searched or filtered.
+- **One calm look:** one typeface, one accent color, one spacing scale, and the same buttons, fields and tables on every page. No bare browser defaults.
+
+If a browser is available, take one picture of each main screen at 375 and 1280 pixels, plus one form with an error, look at them, and fix what breaks these rules. If not, say under "Not checked" that nobody looked at the screens.
 
 ## Approval limits
 
